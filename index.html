@@ -79,7 +79,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="brand"><b>Tess&#39;s Christmas Town</b><button class="pill today" id="today">Go to the Advent House</button><span class="pill" id="day">Day 1 of 22</span></div>
   <div class="right">
     <button class="pill" id="online" aria-expanded="false"><span class="dot"></span><span id="onlineTxt">Just you</span></button>
-    <button class="ib" id="helpBtn" aria-label="What can I do here?" style="font-size:19px">?</button><button class="ib" id="dayBtn" aria-label="Switch to night"></button><button class="ib" id="music" aria-pressed="true" aria-label="Music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+    <button class="ib" id="acctBtn" aria-label="Your account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button class="ib" id="helpBtn" aria-label="What can I do here?" style="font-size:19px">?</button><button class="ib" id="dayBtn" aria-label="Switch to night"></button><button class="ib" id="music" aria-pressed="true" aria-label="Music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
     <div id="who" role="list"></div>
   </div>
 </div>
@@ -90,7 +90,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div style="position:relative"><button class="big" id="sayBtn" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="lbl">Say hi</span></button>
     <div id="say"><button data-e="0">Wave</button><button data-e="1">Hi!</button><button data-e="2">Merry Christmas!</button><button data-e="3">Come here!</button><button data-e="4">Happy 2027!</button></div></div>
   <div style="position:relative"><button class="big" id="snowBtn" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg><span class="lbl">Snow</span></button>
-    <div id="snowMenu"><button id="sbThrow">Throw a snowball <kbd>G</kbd></button><button id="sbBuild">Build a snowman <kbd>R</kbd></button><button id="sbRemove">Remove my snowman</button></div></div>
+    <div id="snowMenu"><button id="sbThrow">Throw a snowball <kbd>G</kbd></button><button id="sbBuild">Build a snowman <kbd>R</kbd></button><button id="sbScores">Teams and scores</button><button id="sbRemove">Remove my snowman</button></div></div>
   <button class="big" id="bagBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="lbl">Bag</span><i id="bagCount" hidden></i></button>
 </div>
 <button class="hud hidden" id="taskCard" aria-label="Today's task"><span id="taskTick" aria-hidden="true"></span><span class="tc"><small id="taskDay"></small><b id="taskTxt"></b></span></button>
@@ -111,8 +111,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div class="hud hidden" id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div class="hud" id="toast" aria-live="polite"></div>
 <div class="hud modehud hidden" id="rideHud"><span>Ferris wheel · arrows or drag to look around</span><button id="rideView" class="alt">View: My eyes</button><button id="rideExit">Get off</button></div>
-<div class="hud modehud hidden" id="skiHud"><span id="skiStats">0 presents · 0.0s</span><button class="alt" id="liftView" hidden>View: Outside the cabin</button><button class="alt" id="liftSkip" hidden>Skip to the top</button><button class="alt" id="skiTrick">Spin trick</button><button id="skiExit">Leave the slope</button></div>
+<div class="hud modehud hidden" id="skiHud"><span id="skiStats">0 presents · 0.0s</span><button class="alt" id="liftView" hidden>View: Outside the cabin</button><button class="alt" id="liftSkip" hidden>Skip to the top</button><button class="alt" id="skiTrick">Spin trick</button><button class="alt" id="skiRestart">Try again</button><button id="skiExit">Leave the slope</button></div>
 <div id="skiPop" aria-live="polite"></div>
+<div class="hud modehud hidden" id="sleighHud"><span id="sleighTxt">All aboard!</span><button id="sleighOff">Get off</button></div>
 <button class="hud steer" id="sl" aria-label="Steer left">&#8249;</button><button class="hud steer" id="sr" aria-label="Steer right">&#8250;</button>
 <div class="hud hidden" id="count"></div>
 
@@ -407,6 +408,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 @media(max-width:640px){#wardrobe{top:auto;bottom:0;right:0;width:100vw;height:52vh;border-radius:22px 22px 0 0}}
 #skiPop{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:12;font:800 34px Nunito,sans-serif;color:#fff;text-shadow:0 3px 0 #e0708f,0 6px 18px rgba(120,50,75,.35);opacity:0;pointer-events:none}
 #skiPop.on{animation:skipop 1.1s ease-out}@keyframes skipop{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}
+.teams{display:flex;gap:10px;margin:10px 0}.teams div{flex:1;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-size:18px}.teams .tp{background:#ffe0ea}.teams .tm{background:#dff5ea}.teams span{font:800 26px Nunito,sans-serif}
+.board{padding:0;margin:10px 0;list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:b}.board li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 12px;counter-increment:b}.board li::before{content:counter(b);font-weight:800;color:#c2557a;width:18px}.board li span:first-of-type{flex:1}
+.tdot{width:12px;height:12px;border-radius:50%;background:#eee}.tdot.p{background:#ff6f9c}.tdot.m{background:#5fcf9f}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.wall img{width:100%;border-radius:10px;display:block}
+.bigbell{display:block;margin:10px auto;width:150px;height:150px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#fff6d6,#f6d69a 60%,#d8a64a);font-size:70px;box-shadow:0 10px 24px rgba(160,110,40,.3)}.bigbell.hit{animation:ring .4s}@keyframes ring{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.beat{display:flex;gap:12px;justify-content:center;margin:8px 0}.beat i{width:18px;height:18px;border-radius:50%;background:#f3d1dc}.beat i.on{background:#f06f8f;transform:scale(1.3)}
+#mBody .piano .wk{min-width:0}
 </style>
 <div id="fade"></div>
 <div class="scene2d" id="advScene" role="dialog" aria-modal="true" aria-label="The Advent House">
@@ -1274,6 +1282,7 @@ function updateCamera(dt,t){
   if(mode==='wheel'){rideCamera();return}
   if(mode==='ski'){skiCamera(dt);return}
   if(mode==='shop'&&curRoom){shopCamera(dt);return}
+  if(mode==='sleigh'){sleighCamera(dt);return}
   if(!joined){camYaw=YAW+Math.sin(t*.1)*.45;camWantT.set(0,0,0);camT.lerp(camWantT,k);
     const D=baseD()*overviewZoom()*.9,cp=Math.cos(.8);camera.position.lerp(new THREE.Vector3(camT.x+Math.sin(camYaw)*cp*D,Math.sin(.8)*D,camT.z+Math.cos(camYaw)*cp*D),k);camera.lookAt(camT);
     moon.position.set(camT.x-25,50,camT.z-10);moon.target.position.copy(camT);return}
@@ -1368,6 +1377,9 @@ else if(it.type==='advent')enterAdvent();
   else if(it.type==='act')openShopAct(it.act);
   else if(it.type==='door')leaveShop();
   else if(it.type==='seat')sitDown(it);
+  else if(it.type==='photo')openPhoto();
+  else if(it.type==='sleigh')boardSleigh();
+  else if(it.type==='carol')openCarol();
   else if(it.type==='stand')standUp();
   else if(it.type==='snowpark'){setBubble(player.av,'Snowball fight!');toast('Press R to start rolling a snowball, walk to make it bigger, press R to let go. Stack three, biggest at the bottom. G throws a snowball.')}
   else if(it.type==='stall')openStall(it);
@@ -1375,7 +1387,7 @@ else if(it.type==='advent')enterAdvent();
   else if(it.type==='market'){setBubble(player.av,'Ooh, the market!');toast('Welcome to the Christmas market. Walk up to any stall to see what it sells.')}
 }
 const promptEl=$('#prompt');promptEl.onclick=()=>near&&openThing(near);
-const PROMPT={stall:it=>`Buy at the ${it.name} stall`,tree:()=>'Hang a note on the tree',market:()=>'Look around the market',mail:()=>'Read your letter',advent:()=>'Enter the Advent House',wheel:()=>'Ride the ferris wheel',ski:()=>'Go skiing',shop:it=>`Go inside the ${it.name}`,act:it=>it.label,door:()=>'Leave the shop',seat:()=>'Sit down',stand:()=>'Stand up',snowpark:()=>''};
+const PROMPT={stall:it=>`Buy at the ${it.name} stall`,tree:()=>'Hang a note on the tree',market:()=>'Look around the market',mail:()=>'Read your letter',advent:()=>'Enter the Advent House',wheel:()=>'Ride the ferris wheel',ski:()=>'Go skiing',shop:it=>`Go inside the ${it.name}`,act:it=>it.label,door:()=>'Leave the shop',seat:()=>'Sit down',stand:()=>'Stand up',photo:()=>'Take a group photo',sleigh:()=>sleighState().flying?`Sleigh is flying, next ride in ${Math.ceil(sleighState().wait)}s`:'Hop on Santa\'s sleigh',carol:()=>'Play at the carol corner',snowpark:()=>''};
 function updatePrompt(){
   let best=null,bd=3.2*3.2;if(player.sit){best={type:'stand',pos:new THREE.Vector3(player.x,0,player.z)}}else if(mode==='shop'&&!path&&curRoom){bd=1.6*1.6;for(const it of curRoom.stations){const d=(it.pos.x-player.x)**2+(it.pos.z-player.z)**2;if(d<bd){bd=d;best=it}}}else if(mode==='walk'&&!path)for(const it of interact){const d=(it.pos.x-player.x)**2+(it.pos.z-player.z)**2;if(d<bd){bd=d;best=it}}
   if(best!==near){near=best;if(!near)promptEl.classList.remove('on');else{promptEl.innerHTML=esc(PROMPT[near.type](near))+(isTouch?'':'<kbd>F</kbd>');promptEl.classList.add('on')}}
@@ -1609,7 +1621,7 @@ function updateSki(dt){
     if(keys.has('ArrowUp')||keys.has('KeyW'))lookPitch=Math.min(.6,lookPitch+dt);if(keys.has('ArrowDown')||keys.has('KeyS'))lookPitch=Math.max(-1,lookPitch-dt);
     if(s.lt>=1){markTask('gondola');liftDone()}return}
   if(s.state==='count'){s.cd-=dt;const n=Math.ceil(s.cd);$('#count').textContent=n>0?n:'Go!';if(s.cd<=-.6){s.state='go';$('#count').classList.add('hidden')}else if(s.cd<=0&&s.state==='count'&&!s.goSaid){s.goSaid=1;chime(1046)}}
-  if(s.state==='go'){$('#skiTrick').hidden=false;skiGo(s,dt)}
+  if(s.state==='go'){$('#skiTrick').hidden=false;if(!s.raced){s.raced=1;raceStart()}skiGo(s,dt)}
   if(s.state!=='lift'){const y=slopeY(s.z)+(s.air||0);skier.g.position.set(s.x,y,s.z);skier.g.rotation.y=s.th+(s.spin||0);skier.inner.rotation.z=-steer*.2;skier.inner.rotation.x=s.tumble>0?Math.sin(s.tumble*14)*.5:.12}
   for(const g of gifts)g.m.rotation.y+=dt*2;
 }
@@ -1647,7 +1659,7 @@ function finishSki(loss=''){
   const run=ski,ms=Math.max(1,Math.round(run.t*1000));
   if(!loss&&run.got>=10)markTask('ski10');
   mBody.innerHTML='<p class="ey">Christmas slalom</p><h2 id="mTitle">'+(loss?'Run ended':'Finish!')+'</h2><p>'+(loss?loss+' This run does not count.':timeLabel(ms)+' · '+run.got+' presents')+'</p><div class="btnrow"><button class="pbtn" id="skiAgain">Race again</button><button class="pbtn alt" id="skiHome">Back to town</button></div><p id="skiSave" aria-live="polite"></p><h3>Town leaderboard</h3><div id="skiBoard">Loading times…</div>';
-  openModal();
+  openModal();mBody.insertAdjacentHTML('beforeend','<div id="raceBox" class="tasknote"></div>');
   const runId=crypto.randomUUID();
   const board=$('#skiBoard'),status=$('#skiSave');
   async function save(){
@@ -1676,7 +1688,7 @@ function skiCamera(dt){
   moon.position.set(ski.x-25,y+50,ski.z-10);moon.target.position.set(ski.x,y,ski.z);
 }
 function endSki(){
-  mode='walk';ski=null;myChair.visible=false;$('#liftSkip').hidden=true;$('#liftView').hidden=true;if(skier){scene.add(skier.g);skier.g.scale.setScalar(1);skier.g.visible=false}setView(view);
+  delete extraP.rc;mode='walk';ski=null;myChair.visible=false;$('#liftSkip').hidden=true;$('#liftView').hidden=true;if(skier){scene.add(skier.g);skier.g.scale.setScalar(1);skier.g.visible=false}setView(view);
   document.body.classList.remove('skimode');$('#skiHud').classList.add('hidden');$('#count').classList.add('hidden');
   ['#actions','#zoom','#keyhint','#joy','#hud','#prompt'].forEach(s=>$(s).classList.remove('hidden'));
   const it=interact.find(i=>i.type==='ski');player.x=it.pos.x;player.z=it.pos.z+1;camT.set(player.x,0,player.z);for(const g of gifts)scene.remove(g.m);gifts.length=0;send(true);
@@ -1690,7 +1702,7 @@ let liveStatus=CLOUD?'Connecting to town…':'';
 let room=null,lastSent=0,sentKey='',myEmote=0,myEmoteT=0;const others=new Map();
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),4200)}
 const BADCH=new RegExp('['+String.fromCharCode(0,45,31,127,45,159,0x200b,45,0x200f,0x2028,45,0x202e)+']','g');const clean=s=>String(s??'').replace(BADCH,'').trim().slice(0,16);
-const ACT={wheel:'on the ferris wheel',ski:'skiing',shop:'in a shop'};
+const ACT={wheel:'on the ferris wheel',ski:'skiing',shop:'in a shop',sleigh:'riding Santa\'s sleigh'};
 async function connect(adapter){
   try{room=adapter||(window.claude&&await window.claude.use('room'))}catch(e){room=null}
   if(!room)return;
@@ -1700,7 +1712,9 @@ async function connect(adapter){
       const key=p.account||p.peer;if(live.has(key))continue;live.add(key);
       let o=others.get(key);const col=/^#[0-9a-f]{6}$/i.test(pr.c)?pr.c:'#8ab4ff';
       if(!o){o={av:makeAvatar(col,n,false,key),x:pr.x,z:pr.z,ry:pr.r||0,et:pr.t,name:n,a:''};others.set(key,o);if(joined)toast(`${n} walked into town`)}
-      o.account=p.account||p.peer;if(typeof pr.o==='string'&&pr.o!==o.of){o.of=pr.o;dressAvatar(o.av,parseOutfit(pr.o))}
+      o.account=p.account||p.peer;o.sl=a==='sleigh'?(+pr.sl||0):0;const tm=pr.tm==='p'||pr.tm==='m'?pr.tm:'';if(tm!==o.tm){o.tm=tm;dressTeam(o.av,tm)}
+      o.rc=Array.isArray(pr.rc)&&pr.rc.length===2&&pr.rc.every(Number.isFinite)?pr.rc:null;o.ph=Number.isFinite(pr.ph)?pr.ph:0;
+      if(Array.isArray(pr.nt)&&pr.nt[0]!==o.ntSeq){const first=o.ntSeq===undefined;o.ntSeq=pr.nt[0];if(!first)hearNote({u:o.name,k:pr.nt[1]==='bell'?'bell':'piano',n:String(pr.nt[2]).slice(0,4),x:o.x,z:o.z})}if(typeof pr.o==='string'&&pr.o!==o.of){o.of=pr.o;dressAvatar(o.av,parseOutfit(pr.o))}
       o.tx=Math.max(-260,Math.min(260,pr.x));o.tz=Math.max(SKI.zt-12,Math.min(240,pr.z));o.inShop=o.tz>150;o.tr=+pr.r||0;o.m=!!pr.m;
       const a=ACT[pr.a]?pr.a:'';if(a!==o.a){o.a=a;if(a&&a!=='shop'&&joined)toast(`${n} is ${ACT[a]}`)}o.av.g.visible=true;o.y=Number.isFinite(pr.y)?pr.y:0;
       const lift=a==='ski'&&Number.isFinite(pr.lift)?Math.max(0,Math.min(1,pr.lift)):null;
@@ -1717,7 +1731,7 @@ async function connect(adapter){
 }
 function send(force){
   if(!room||!joined)return;const now=performance.now();if(!force&&now-lastSent<90)return;
-  const s={n:player.name,c:player.color,x:+player.x.toFixed(2),z:+player.z.toFixed(2),r:+player.ry.toFixed(2),m:player.moving?1:0,e:myEmote,t:myEmoteT,a:mode==='walk'?'':mode,h:held?held.k:'',w:player.wear||''};s.o=packOutfit(myOutfit);if(myBall&&Date.now()-myBall[0]<4000)s.b=myBall;if(myGift&&Date.now()-myGift.at<25000)s.g=myGift;if(!CLOUD&&mySnowman)s.sm=mySnowman;if(!CLOUD&&myRemovedSnowman)s.rm=myRemovedSnowman;
+  const s={n:player.name,c:player.color,x:+player.x.toFixed(2),z:+player.z.toFixed(2),r:+player.ry.toFixed(2),m:player.moving?1:0,e:myEmote,t:myEmoteT,a:mode==='walk'?'':mode,h:held?held.k:'',w:player.wear||''};s.o=packOutfit(myOutfit);Object.assign(s,extraP);if(mode!=='sleigh')delete s.sl;if(myBall&&Date.now()-myBall[0]<4000)s.b=myBall;if(myGift&&Date.now()-myGift.at<25000)s.g=myGift;if(!CLOUD&&mySnowman)s.sm=mySnowman;if(!CLOUD&&myRemovedSnowman)s.rm=myRemovedSnowman;
   if(mode==='wheel'||(mode==='ski'&&skier)){
     const point=new THREE.Vector3();
     (mode==='wheel'?cabins[rideIdx]:skier.g).getWorldPosition(point);
@@ -1819,7 +1833,7 @@ $('#joinForm').addEventListener('submit',e=>{
   player.name=n;store.set('xv-me',{n,c:player.color});walkIn();
 });
 
-window.__t={openWardrobe,dressAvatar,get myOutfit(){return myOutfit},get ski(){return ski},setLook(a,p){lookYaw=a;lookPitch=p},markTask,openEditor,get tasksDone(){return tasksDone},renderTask,showItem,rollToggle,letGo,sitDown,standUp,get piles(){return piles},get deer(){return DEER.length},get liftView(){return liftView},openShopAct,closeShopAct,myThrow,buildSnowman,openBag,stowHeld,get bag(){return bag},get mode(){return mode},get snowmen(){return snowmen.length},get curRoom(){return curRoom},get dbg(){return camBlock.length+'/'+obstacles.filter(o=>o.box).length},get cam(){return [camera.position.x,camera.position.y,camera.position.z,camDist,thirdD,view,camPitch]},get camBlock(){return camBlock},liftDone,enterShop,leaveShop,openAct,setRideView,openMap,openStall,openTree,get held(){return held},useHeld,startFirstVisit,setView,setNight,openGuide,get camYaw(){return camYaw},walkTo,findPath,get player(){return player},goPlace,enterAdvent,showItem,openLetter,startRide,endRide,startSki,endSki,get ski(){return ski}};
+window.__t={boardSleigh,leaveSleigh,openPhoto,openCarol,openScores,openSanta,get sleighClock(){return sleighClock()},openWardrobe,dressAvatar,get myOutfit(){return myOutfit},get ski(){return ski},setLook(a,p){lookYaw=a;lookPitch=p},markTask,openEditor,get tasksDone(){return tasksDone},renderTask,showItem,rollToggle,letGo,sitDown,standUp,get piles(){return piles},get deer(){return DEER.length},get liftView(){return liftView},openShopAct,closeShopAct,myThrow,buildSnowman,openBag,stowHeld,get bag(){return bag},get mode(){return mode},get snowmen(){return snowmen.length},get curRoom(){return curRoom},get dbg(){return camBlock.length+'/'+obstacles.filter(o=>o.box).length},get cam(){return [camera.position.x,camera.position.y,camera.position.z,camDist,thirdD,view,camPitch]},get camBlock(){return camBlock},liftDone,enterShop,leaveShop,openAct,setRideView,openMap,openStall,openTree,get held(){return held},useHeld,startFirstVisit,setView,setNight,openGuide,get camYaw(){return camYaw},walkTo,findPath,get player(){return player},goPlace,enterAdvent,showItem,openLetter,startRide,endRide,startSki,endSki,get ski(){return ski}};
 /* ---------------- day and night ---------------- */
 let night=false;
 const starPts=(()=>{const sp=[];for(let i=0;i<1000;i++){const a=Math.random()*PI*2,e=.12+Math.random()*1.3,r=400;sp.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}
@@ -2491,7 +2505,7 @@ function whoosh(){if(!audio())return;const t=actx.currentTime;const s=actx.creat
 function splat(){const s=$('#splat');s.classList.remove('on');void s.offsetWidth;s.classList.add('on');thud();setBubble(player.av,['Hey!','Got me!','Brrr!','You will pay for that!'][Math.floor(rnd()*4)]);send(true)}
 function updateBalls(dt){
   for(let i=balls.length-1;i>=0;i--){const b=balls[i];b.vy-=14*dt;b.m.position.x+=b.vx*dt;b.m.position.y+=b.vy*dt;b.m.position.z+=b.vz*dt;b.life-=dt;const p=b.m.position;let done=p.y<.15||b.life<=0||(p.y<6&&inBuilding(p.x,p.z));
-    if(!done&&b.mine){for(const o of others.values()){if((o.x-p.x)**2+(o.z-p.z)**2<1.1&&p.y<3){done=true;hits++;markTask('hit');setBubble(o.av,'Oof!');toast(`Bullseye! You hit ${o.name}`);chime(1318);break}}
+    if(!done&&b.mine){for(const o of others.values()){if((o.x-p.x)**2+(o.z-p.z)**2<1.1&&p.y<3){done=true;hits++;markTask('hit');scoreHit(o);setBubble(o.av,'Oof!');toast(`Bullseye! You hit ${o.name}`);chime(1318);break}}
       if(!done)for(const v of vendors){const q=v.g.position;if((q.x-p.x)**2+(q.z-p.z)**2<1.2&&p.y<3.2){done=true;vendorSay(v,'Oi! Ha ha ha!');break}}
       if(!done)for(const d of DEER){if((d.x-p.x)**2+(d.z-p.z)**2<1.4&&p.y<2.4){done=true;d.wait=0;d.tx=d.x+(d.x-player.x)*2;d.tz=d.z+(d.z-player.z)*2;break}}
       if(!done)for(const s of snowmen){if((s.x-p.x)**2+(s.z-p.z)**2<.9&&p.y<3){done=true;break}}}
@@ -2835,8 +2849,8 @@ const DAYS={
  20:{theme:'Funniest moment',words:"The funniest moment of 2026. No explanation needed. You know.",hint:"[photo]. The funniest moment of 2026. No explanation needed.",task:['Ride the gondola all the way up the mountain and look back at the town','gondola']},
  21:{theme:'Wishes',words:"The shortest day of the year. My wish for you in 2027: more rest, more laughing, and more of us.",hint:"Shortest day of the year. My wish for you in 2027 is [wish].",task:['Hang a note on the tree with your own wish for 2027','note']},
  22:{theme:'Cosy song',words:"A cosy song for a cosy week.",hint:"A cosy song for a cosy week: [song].",task:['Order a kopi or teh tarik at the Cafe','make:cafe']},
- 23:{theme:'Together',words:"Two more sleeps. Thank you for coming back to this town every day.",inside:"A family photo day in 2027, all of us, matching outfits. No escaping.",task:['Meet someone at the giant tree and say Merry Christmas together','meet']},
- 24:{theme:'Christmas Eve',words:"Christmas Eve. Switch to night, and see how the whole town lights up for you.",hint:"[photo]. Christmas Eve. Switch to night and see how the town lights up for you.",task:['Ride the ferris wheel at night and watch the lights','wheelnight']},
+ 23:{theme:'Together',words:"Two more sleeps. Thank you for coming back to this town every day.",inside:"A family photo day in 2027, all of us, matching outfits. No escaping.",task:['Take a group photo at the photo spot in front of the giant tree','photo']},
+ 24:{theme:'Christmas Eve',words:"Christmas Eve. Switch to night, and see how the whole town lights up for you.",hint:"[photo]. Christmas Eve. Switch to night and see how the town lights up for you.",task:['Ride Santa\'s sleigh over the town','sleigh']},
  25:{theme:'Christmas Day',words:"Merry Christmas! Thank you for walking through 2026 with me. This town was built for you.",inside:"I love you all. Merry Christmas, from Tess.",task:['Give someone in town your favourite thing from your bag','give']},
 };
 let advContent={};   // day -> {words, photo, caption, song, inside} written by Tess
@@ -3162,10 +3176,10 @@ function skiGo(s,dt){
   for(const g of gifts)if(!g.got&&(g.x-s.x)**2+(g.z-s.z)**2<1.8){g.got=true;g.m.visible=false;s.got++;s.bonus+=.5;chime(1318+s.got*40)}
   if((runPath.length===0||s.t-runPath.length*.1>=0))runPath.push([+s.x.toFixed(2),+s.z.toFixed(2)]);
   if(ghost&&ghostPath){const i=Math.min(ghostPath.length-1,Math.floor(s.t/.1)),q=ghostPath[i],q2=ghostPath[Math.min(ghostPath.length-1,i+1)];const f=(s.t/.1)%1,gx=q[0]+(q2[0]-q[0])*f,gz=q[1]+(q2[1]-q[1])*f;ghost.g.position.set(gx,slopeY(gz),gz);ghost.g.rotation.y=Math.atan2(q2[0]-q[0],q2[1]-q[1]+1e-4);animateAvatar(ghost,dt,false,performance.now())}
-  const shown=Math.max(0,s.t-s.bonus);$('#skiStats').textContent=`${shown.toFixed(1)}s · ${s.got} presents · ${s.stars||0} stars${s.boost>0?' · BOOST':''}`;
+  const shown=Math.max(0,s.t-s.bonus);$('#skiStats').textContent=`${shown.toFixed(1)}s · ${s.got} presents · ${s.stars||0} stars${s.boost>0?' · BOOST':''}${racePlace(s)}`;
   if(s.z>=SKI.zb-1){s.state='done';s.t=Math.max(1,s.t-s.bonus);
     const prev=store.get('xv-ghostT',1e9);if(s.t<prev){store.set('xv-ghostT',s.t);store.set('xv-ghost',runPath);ghostPath=runPath}
-    for(let i=0;i<30;i++)puff(new THREE.Vector3(s.x+(rnd()-.5)*6,slopeY(s.z)+2+rnd()*3,s.z));finishSki()}
+    for(let i=0;i<30;i++)puff(new THREE.Vector3(s.x+(rnd()-.5)*6,slopeY(s.z)+2+rnd()*3,s.z));raceResult(Math.round(s.t*1000));finishSki()}
 }
 function popSki(){const p=$('#skiPop');p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}
 $('#skiTrick').onclick=()=>{if(ski)ski.trickReq=true};
@@ -3173,6 +3187,188 @@ $('#skiTrick').onclick=()=>{if(ski)ski.trickReq=true};
 /* when a tap-to-walk route stops making progress, try once more, then stop instead of pushing forever */
 function pathWatch(dt){if(!path)return;path.wt=(path.wt||0)+dt;if(path.wt<.7)return;const mv=Math.hypot(player.x-(path.wx??player.x+9),player.z-(path.wz??player.z+9));path.wx=player.x;path.wz=player.z;path.wt=0;
   if(mv<.3){if(path.retried){path=null;player.vx=player.vz=0;setBubble(player.av,"Can't get through there!")}else{const g=path.pts[path.pts.length-1],cb=path.cb;walkTo(g.x,g.z,cb);if(path)path.retried=1}}}
+
+/* ===================== shared helpers for the together-games ===================== */
+const MYT_DAY=()=>{const d=myt();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const nearPt=(x,z,r)=>Math.hypot(player.x-x,player.z-z)<r;
+function bellNote(f=1318){if(!audio())return;const t=actx.currentTime;for(const [m,a] of[[1,.25],[2.76,.12],[5.4,.06]]){const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f*m;o.connect(g).connect(sfx);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.005);g.gain.exponentialRampToValueAtTime(.0005,t+1.6/m);o.start(t);o.stop(t+1.7)}}
+// extra fields this player puts in presence
+const extraP={};
+function addTown(obj){scene.add(obj);return obj}
+
+/* ===================== account menu: sign out, wardrobe, Secret Santa ===================== */
+$('#acctBtn').onclick=()=>{
+  mBody.innerHTML=`<p class="ey">Your account</p><h2 id="mTitle">${esc(player.name)}</h2>${me?`<p class="ap">Signed in as ${esc(me.email||'')}</p>`:'<p class="ap">Preview mode: on the live site everyone signs in with their own account.</p>'}
+<div class="menu"><button class="mi" id="acW"><span class="fi" style="background:${player.color}"></span><span><b>Wardrobe</b><small>Change your hat, colours and extras</small></span></button>
+<button class="mi" id="acS"><span class="fi" style="background:#e0506a"></span><span><b>Secret Santa</b><small>Your secret person and presents</small></span></button>
+<button class="mi" id="acO"><span class="fi" style="background:#3a2a32"></span><span><b>${me?'Sign out':'Change name'}</b><small>${me?'Leave the town on this device':'Start again with a different name'}</small></span></button></div>`;openModal();
+  $('#acW').onclick=()=>{closeModal();openWardrobe()};$('#acS').onclick=()=>openSanta();
+  $('#acO').onclick=async()=>{if(me&&sb){await saveCloud();await sb.auth.signOut()}else{localStorage.removeItem('xv-me')}location.reload()}};
+
+/* ===================== 1. Secret Santa ===================== */
+async function openSanta(){
+  const box=t=>{mBody.innerHTML=`<p class="ey">Secret Santa</p><h2 id="mTitle">Secret Santa</h2>${t}`;openModal()};
+  if(!sb||!me){box('<p>Everyone who joins gets one secret person to send presents to. Names are revealed on Christmas Day.</p><p class="ap">Secret Santa works on the live site, where everyone has an account.</p>');return}
+  box('<p class="ap">Loading...</p>');
+  const [{data:players},{data:mine}]=await Promise.all([sb.from('santa_players').select('user_id'),sb.from('santa_pairs').select('*')]);
+  const ids=(players||[]).map(p=>p.user_id),joinedS=ids.includes(me.id);
+  const {data:profs}=await sb.from('profiles').select('id,name').in('id',ids.length?ids:['00000000-0000-0000-0000-000000000000']);const nm=id=>esc((profs||[]).find(p=>p.id===id)?.name||'Someone');
+  const myPair=(mine||[]).find(p=>p.giver===me.id),xmas=myt()>=new Date(2026,11,25);
+  let html=`<p>Everyone who joins gets one secret person to send presents to. Names are revealed on Christmas Day.</p><p class="ap">In so far: ${ids.length?ids.map(nm).join(', '):'nobody yet'}</p>`;
+  if(xmas&&mine&&mine.length>1)html+=`<h3 class="at" style="font-size:20px">The big reveal</h3>${mine.map(p=>`<p>${nm(p.giver)} was Secret Santa for <b>${nm(p.receiver)}</b></p>`).join('')}`;
+  else if(myPair)html+=`<div class="tasknote" style="margin:12px 0"><b>You are Secret Santa for:</b> <span style="font-size:22px">${nm(myPair.receiver)}</span><br>Keep it secret! Send them presents from your bag. They'll only see "from your Secret Santa".</div><button class="pbtn" id="ssSend">Send them something from my bag</button>`;
+  else if(joinedS)html+=`<p><b>You're in!</b> Tess will draw names soon.</p><button class="pbtn alt" id="ssLeave">Leave Secret Santa</button>`;
+  else html+=`<button class="pbtn" id="ssJoin">Join Secret Santa</button>`;
+  if(isAdmin)html+=`<hr><p class="ap">Only you see this.</p><button class="pbtn" id="ssDraw">${(mine||[]).length?'Draw names again':'Draw names now'} (${ids.length} people)</button>`;
+  box(html+'<p class="authmsg" id="ssMsg"></p>');
+  const msg=t=>$('#ssMsg').textContent=t;
+  if($('#ssJoin'))$('#ssJoin').onclick=async()=>{const {error}=await sb.from('santa_players').insert({user_id:me.id});if(error)msg(error.message);else{chime(1568);openSanta()}};
+  if($('#ssLeave'))$('#ssLeave').onclick=async()=>{await sb.from('santa_players').delete().eq('user_id',me.id);openSanta()};
+  if($('#ssDraw'))$('#ssDraw').onclick=async()=>{if(!confirmDraw())return;const {data,error}=await sb.rpc('santa_draw');if(error)msg(error.message);else{msg(`Done! ${data} names drawn. Everyone can now see their person.`);chime(2093)}};
+  if($('#ssSend'))$('#ssSend').onclick=()=>{if(!bag.length){msg('Your bag is empty. Make or buy something first!');return}
+    mBody.innerHTML=`<p class="ey">Secret Santa</p><h2 id="mTitle">Send a secret present</h2><div class="menu">${bag.map((it,i)=>`<button class="mi" data-i="${i}">${bagIcon(it)}<span><b>${esc(FOODS[it.k]?.name||'Something')}</b><small>Send it to ${nm(myPair.receiver)}</small></span></button>`).join('')}</div><p class="authmsg" id="ssMsg"></p>`;
+    mBody.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{const it=bag[+b.dataset.i];const o=it.o?{...it.o}:null;if(o)delete o.img;const {error}=await sb.rpc('santa_send',{item:it.k,opts:o});
+      if(error){$('#ssMsg').textContent=error.message;return}bag.splice(+b.dataset.i,1);saveBag();closeModal();chime(1760);toast('Sent! They will get it from "your Secret Santa".');markTask('give:'+it.k)})};
+}
+function confirmDraw(){return true}
+$('#ssBoardBtn')&&($('#ssBoardBtn').onclick=openSanta);
+
+/* ===================== 2. snowball teams and scores ===================== */
+let myTeam=store.get('xv-team','');const sessionHits={};
+function teamName(t){return t==='p'?'Team Pink':t==='m'?'Team Mint':'No team'}
+async function scoreHit(o){
+  if(myTeam&&o.tm===myTeam){setBubble(player.av,'Oops, my teammate!');return false}
+  sessionHits[player.name]=(sessionHits[player.name]||0)+1;
+  if(sb&&me){sb.rpc('snowball_hit',{team:myTeam||null}).then(()=>{})}
+  return true}
+async function openScores(){
+  let rows=[];if(sb&&me){const {data}=await sb.from('snowball_scores').select('user_id,team,hits').eq('day',MYT_DAY()).order('hits',{ascending:false}).limit(30);rows=data||[];
+    const ids=rows.map(r=>r.user_id);const {data:pf}=ids.length?await sb.from('profiles').select('id,name').in('id',ids):{data:[]};rows=rows.map(r=>({...r,name:(pf||[]).find(p=>p.id===r.user_id)?.name||'Someone'}))}
+  else rows=Object.entries(sessionHits).map(([name,hits])=>({name,hits,team:myTeam}));
+  const tp=rows.filter(r=>r.team==='p').reduce((a,r)=>a+r.hits,0),tmint=rows.filter(r=>r.team==='m').reduce((a,r)=>a+r.hits,0);
+  mBody.innerHTML=`<p class="ey">Snowball fight · today</p><h2 id="mTitle">${rows[0]?`Champion: ${esc(rows[0].name)}`:'No hits yet today'}</h2>
+<div class="teams"><div class="tp"><b>Team Pink</b><span>${tp}</span></div><div class="tm"><b>Team Mint</b><span>${tmint}</span></div></div>
+<p class="ap">You are in <b>${teamName(myTeam)}</b>. Hits on your own team don't count.</p><div class="chips" id="teamPick"><button data-t="p" aria-pressed="${myTeam==='p'}">Join Team Pink</button><button data-t="m" aria-pressed="${myTeam==='m'}">Join Team Mint</button><button data-t="" aria-pressed="${!myTeam}">No team</button></div>
+<ol class="board">${rows.slice(0,10).map(r=>`<li><span>${esc(r.name)}</span><span class="tdot ${r.team||''}"></span><b>${r.hits} hit${r.hits===1?'':'s'}</b></li>`).join('')||'<li>Throw snowballs with G and hit someone to get on the board!</li>'}</ol>`;openModal();
+  mBody.querySelectorAll('#teamPick button').forEach(b=>b.onclick=()=>{myTeam=b.dataset.t;store.set('xv-team',myTeam);extraP.tm=myTeam;dressTeam(player.av,myTeam);send(true);openScores()})}
+function dressTeam(av,t){if(!av)return;if(av.teamBand){av.body.remove(av.teamBand);av.teamBand=null}if(!t)return;const b=new THREE.Mesh(new THREE.TorusGeometry(.5,.06,6,20),M(t==='p'?0xff6f9c:0x5fcf9f));b.rotation.x=PI/2;b.position.y=1.05;av.body.add(b);av.teamBand=b}
+extraP.tm=myTeam;
+$('#sbScores').onclick=()=>{$('#snowMenu').classList.remove('on');openScores()};
+
+/* ===================== 3. Santa's sleigh ride ===================== */
+const SLEIGH={x:PARK.x,z:PARK.z,cycle:80,fly:58};
+const sleighPath=(()=>{const pts=[[0,1.2,0],[10,4,-6],[30,18,-20],[60,30,-10],[90,34,25],[95,36,70],[70,32,105],[30,28,110],[0,26,85],[-10,24,50],[-5,14,20],[-2,5,6]].map(([dx,y,dz])=>new THREE.Vector3(SLEIGH.x+dx,y,SLEIGH.z+dz-30));
+  pts[0].set(SLEIGH.x,1.2,SLEIGH.z);pts[pts.length-1].set(SLEIGH.x-1,3,SLEIGH.z+4);return new THREE.CatmullRomCurve3(pts,true,'centripetal')})();
+const sleigh=new THREE.Group();addTown(sleigh);const sleighDeer=[];
+{const C=M(0xe0506a),Wd=M(0xfffaf7),add=(geo,mat,x,y,z,r=[0,0,0])=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(...r);m.castShadow=true;sleigh.add(m);return m};
+  add(rbox(2.4,.9,3.6,.25),C,0,.75,0);add(rbox(2.5,.25,3.7,.1),GOLD,0,1.2,0);add(rbox(2.4,1.3,.4,.2),C,0,1.5,-1.65);add(new THREE.TorusGeometry(.6,.1,8,16,PI),GOLD,0,2.1,-1.65,[0,0,0]);
+  for(const sz of[-.6,.8])add(rbox(2.1,.25,.8,.08),Wd,0,1.12,sz);
+  for(const s of[-1,1]){add(box(.12,.12,4.4),GOLD,s*1.05,.12,.2);add(new THREE.TorusGeometry(.45,.08,8,12,PI),GOLD,s*1.05,.55,2.4,[0,PI/2,0]);for(const z of[-1.2,1.2])add(box(.1,.5,.1),GOLD,s*1.05,.4,z)}
+  for(let i=0;i<4;i++){const d=makeDeer(i===0);d.g.scale.setScalar(.95);d.g.position.set((i%2?.8:-.8),0,4.6+Math.floor(i/2)*2.2);sleigh.add(d.g);d.ph=0;sleighDeer.push(d)}
+  const sign=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#fffafb';rr(g,0,0,w,h,24);g.fill();g.fillStyle='#e0708f';g.font='700 52px Fraunces, serif';g.textAlign='center';g.textBaseline='middle';g.fillText("Santa's Sleigh Stop",w/2,h/2+3)});
+  const post=new THREE.Group();post.position.set(SLEIGH.x+4,0,SLEIGH.z-3.5);addTown(post);const pm=new THREE.Mesh(rbox(.3,3,.3,.08),M(0xf4a7b9));pm.position.y=1.5;post.add(pm);const bd=new THREE.Mesh(new THREE.PlaneGeometry(3,.75),new THREE.MeshStandardMaterial({map:sign,side:THREE.DoubleSide}));bd.position.y=3.2;post.add(bd);
+  obstacles.push({x:SLEIGH.x,z:SLEIGH.z+1.5,r:2.6});interact.push({type:'sleigh',pos:new THREE.Vector3(SLEIGH.x+2.8,0,SLEIGH.z-1)})}
+let sleighSeat=-1,sleighBoardT=0;
+const sleighClock=()=>(Date.now()/1000)%SLEIGH.cycle;
+function sleighState(){const t=sleighClock();return t<SLEIGH.fly?{flying:true,u:t/SLEIGH.fly,wait:SLEIGH.cycle-t}:{flying:false,wait:SLEIGH.cycle-t}}
+function sleighRiders(){const rs=[];if(mode==='sleigh')rs.push({me:true,t:sleighBoardT,name:player.name});for(const [k,o] of others)if(o.a==='sleigh'&&o.sl)rs.push({o,t:o.sl,name:o.name});rs.sort((a,b)=>a.t-b.t);return rs.slice(0,4)}
+const SEATS4=[[-.55,-.6],[.55,-.6],[-.55,.8],[.55,.8]];
+function boardSleigh(){const st=sleighState();if(st.flying){toast(`The sleigh is flying! Next ride in ${Math.ceil(st.wait)}s`);return}
+  if(sleighRiders().length>=4){toast('The sleigh is full. Catch the next one!');return}
+  mode='sleigh';sleighBoardT=Date.now();extraP.sl=sleighBoardT;player.av.g.visible=true;lookYaw=0;lookPitch=0;
+  ['#actions','#zoom','#keyhint','#joy','#prompt'].forEach(s=>$(s).classList.add('hidden'));$('#sleighHud').classList.remove('hidden');send(true);setBubble(player.av,'All aboard!');bellNote(1568)}
+function leaveSleigh(){if(mode!=='sleigh')return;mode='walk';delete extraP.sl;scene.add(player.av.g);player.av.g.scale.setScalar(1);player.x=SLEIGH.x+3.5;player.z=SLEIGH.z-2;player.vx=player.vz=0;
+  ['#actions','#zoom','#keyhint','#joy'].forEach(s=>$(s).classList.remove('hidden'));$('#sleighHud').classList.add('hidden');setView(view);send(true)}
+$('#sleighOff').onclick=leaveSleigh;
+let sleighWasFlying=false;
+function updateSleigh(dt,T){const st=sleighState();
+  if(st.flying){const p=sleighPath.getPointAt(st.u),q=sleighPath.getPointAt((st.u+.004)%1);sleigh.position.copy(p);sleigh.lookAt(q.x,q.y,q.z);sleighDeer.forEach((d,i)=>{d.ph+=dt;const s=Math.sin(T*9+i);d.legs[0].rotation.x=d.legs[3].rotation.x=s*.7;d.legs[1].rotation.x=d.legs[2].rotation.x=-s*.7;d.g.position.y=Math.sin(T*4+i)*.15})}
+  else{sleigh.position.set(SLEIGH.x,0,SLEIGH.z+1.5);sleigh.rotation.set(0,PI/2,0);sleighDeer.forEach(d=>{d.legs.forEach(l=>l.rotation.x*=.9);d.g.position.y=0})}
+  if(mode==='sleigh'){$('#sleighTxt').textContent=st.flying?'Flying over Christmas Town!':`Taking off in ${Math.ceil(st.wait)}s`;
+    if(sleighWasFlying&&!st.flying){leaveSleigh();toast('What a ride! Come back any time.');markTask('sleigh')}}
+  sleighWasFlying=st.flying&&mode==='sleigh';
+  const rs=sleighRiders();sleigh.updateMatrixWorld(true);
+  rs.forEach((r,i)=>{const av=r.me?player.av:r.o.av;if(av.g.parent!==sleigh){sleigh.add(av.g)}av.g.scale.setScalar(.8);av.g.position.set(SEATS4[i][0],.95,SEATS4[i][1]);av.g.rotation.set(0,0,0)});
+  for(const [k,o] of others)if(o.a!=='sleigh'&&o.av.g.parent===sleigh){scene.add(o.av.g);o.av.g.scale.setScalar(1)}
+  if(st.flying&&Math.random()<dt*20){const sp=sleigh.localToWorld(new THREE.Vector3((Math.random()-.5)*2,.4,-2.2));const m=new THREE.Mesh(new THREE.OctahedronGeometry(.12),glow(0xffd27a,2.4));m.position.copy(sp);scene.add(m);SPARK.push({m,life:1.2})}
+  for(let i=SPARK.length-1;i>=0;i--){const s=SPARK[i];s.life-=dt;s.m.position.y-=dt*.8;s.m.scale.setScalar(Math.max(.01,s.life));if(s.life<=0){scene.remove(s.m);SPARK.splice(i,1)}}}
+const SPARK=[];
+function sleighCamera(dt){const c=sleigh.localToWorld(new THREE.Vector3(0,1.5,0));let ly=0;if(keys.has('ArrowLeft')||keys.has('KeyA'))ly=1;if(keys.has('ArrowRight')||keys.has('KeyD'))ly=-1;lookYaw=Math.max(-2.8,Math.min(2.8,lookYaw+ly*dt*1.4));
+  const back=sleigh.localToWorld(new THREE.Vector3(Math.sin(lookYaw)*-9,5,Math.cos(lookYaw)*-9));back.y=Math.max(back.y,groundAt(back.x,back.z)+2);camera.position.lerp(back,Math.min(1,dt*4));camera.lookAt(c);
+  scene.fog.near=170;scene.fog.far=900;camT.set(c.x,0,c.z);snapShadow(c.x,c.z)}
+
+/* ===================== 4. group photo spot ===================== */
+const PHOTO={x:0,z:19};
+{const g=new THREE.Group();g.position.set(PHOTO.x,0,PHOTO.z+4.5);addTown(g);const F=M(0xf4a7b9),Gd=GOLD;
+  for(const s of[-1,1]){const p=new THREE.Mesh(rbox(.35,4.2,.35,.1),F);p.position.set(s*3,2.1,0);g.add(p);const b=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),glow(0xffd7b0,2));b.position.set(s*3,4.4,0);g.add(b)}
+  const top=new THREE.Mesh(rbox(6.4,.4,.35,.12),F);top.position.y=4.2;g.add(top);const t=canvasTex(512,96,(c,w,h)=>{c.fillStyle='#fffafb';rr(c,0,0,w,h,20);c.fill();c.fillStyle='#e0708f';c.font='700 48px Fraunces, serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Say cheese!',w/2,h/2+3)});
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.6),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide}));sg.position.set(0,4.9,0);g.add(sg);
+  const mark=new THREE.Mesh(new THREE.RingGeometry(3.4,3.7,40),new THREE.MeshBasicMaterial({color:0xff9fbd,transparent:true,opacity:.6,depthWrite:false}));mark.rotation.x=-PI/2;mark.position.set(PHOTO.x,.06,PHOTO.z);addTown(mark);
+  obstacles.push({x:PHOTO.x-3,z:PHOTO.z+4.5,r:.4},{x:PHOTO.x+3,z:PHOTO.z+4.5,r:.4});interact.push({type:'photo',pos:new THREE.Vector3(PHOTO.x,0,PHOTO.z+3)})}
+const photoCam=new THREE.PerspectiveCamera(48,4/3,.3,600);photoCam.position.set(PHOTO.x,4.2,PHOTO.z+14);photoCam.lookAt(PHOTO.x,3.2,PHOTO.z-2);
+let photoAt=0,photoTaken=0,photoWant=false;
+function openPhoto(){mBody.innerHTML=`<p class="ey">Photo spot</p><h2 id="mTitle">Group photo</h2><p>Gather everyone inside the pink ring in front of the giant tree, then start the countdown. Everyone standing in the ring gets the photo.</p>
+<div class="btnrow"><button class="pbtn" id="phGo">Start the countdown</button><button class="pbtn alt" id="phWall">See the photo wall</button></div>`;openModal();
+  $('#phGo').onclick=()=>{closeModal();photoAt=Date.now()+3500;extraP.ph=photoAt;send(true);player.x=PHOTO.x+(Math.random()-.5)*3;player.z=PHOTO.z+(Math.random()-.5)*1.5;player.ry=0};$('#phWall').onclick=openWall}
+function checkPhoto(){const now=Date.now();
+  for(const o of others.values())if(o.ph&&o.ph>photoAt&&o.ph>now-6000)photoAt=o.ph;
+  if(!photoAt||photoTaken===photoAt)return;const left=photoAt-now,inRing=nearPt(PHOTO.x,PHOTO.z,5);
+  if(left>-500&&inRing&&mode==='walk'){$('#count').classList.remove('hidden');$('#count').textContent=left>0?Math.ceil(left/1000):'Cheese!';player.ry+=(0-player.ry)*.2;if(left<900)player.av.waveUntil=performance.now()+1500}
+  if(left<=0){photoTaken=photoAt;if(inRing&&mode==='walk'){photoWant=true;setTimeout(()=>$('#count').classList.add('hidden'),700)}}}
+function grabPhoto(){photoWant=false;photoCam.aspect=4/3;photoCam.updateProjectionMatrix();const W=1200,H=900,rt=new THREE.WebGLRenderTarget(W,H,{samples:4});rt.texture.colorSpace=THREE.SRGBColorSpace;
+  renderer.setRenderTarget(rt);renderer.render(scene,photoCam);const px=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(rt,0,0,W,H,px);renderer.setRenderTarget(null);rt.dispose();
+  const c=document.createElement('canvas');c.width=W+80;c.height=H+170;const g=c.getContext('2d');g.fillStyle='#fffafb';g.fillRect(0,0,c.width,c.height);
+  const id=g.createImageData(W,H);for(let y=0;y<H;y++)id.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);g.putImageData(id,40,40);
+  g.fillStyle='#e0708f';g.font='700 52px Fraunces, serif';g.textAlign='center';g.fillText('Christmas Town 2026',c.width/2,H+105);g.fillStyle='#8c5a6b';g.font='600 26px Nunito, sans-serif';g.fillText(myt().toDateString(),c.width/2,H+145);
+  chime(2093);markTask('photo');const url=c.toDataURL('image/jpeg',.88);
+  mBody.innerHTML=`<p class="ey">Photo spot</p><h2 id="mTitle">Say cheese!</h2><img src="${url}" alt="Group photo in front of the giant tree" style="width:100%;border-radius:12px"><div class="btnrow"><a class="pbtn" download="christmas-town-photo.jpg" href="${url}" style="text-decoration:none">Download</a><button class="pbtn alt" id="phPin">Hang it on the photo wall</button></div><p class="authmsg" id="phMsg"></p>`;openModal();
+  $('#phPin').onclick=async()=>{const msg=$('#phMsg');msg.textContent='Hanging it up...';try{
+    if(sb&&me){const blob=await (await fetch(url)).blob();const path=`${me.id}/${crypto.randomUUID()}.jpg`;const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+      const pub=sb.storage.from('photos').getPublicUrl(path).data.publicUrl;const r=await sb.from('group_photos').insert({url:pub,user_id:me.id});if(r.error)throw r.error}
+    else{const small=document.createElement('canvas');small.width=480;small.height=Math.round(480*c.height/c.width);small.getContext('2d').drawImage(c,0,0,small.width,small.height);const w=store.get('xv-photos',[]);w.unshift(small.toDataURL('image/jpeg',.7));store.set('xv-photos',w.slice(0,6))}
+    msg.textContent='It is on the photo wall!'}catch(e){msg.textContent='Could not hang it up: '+e.message}}}
+async function openWall(){let list=[];if(sb&&me){const {data}=await sb.from('group_photos').select('url,created_at').order('created_at',{ascending:false}).limit(24);list=(data||[]).map(r=>r.url)}else list=store.get('xv-photos',[]);
+  mBody.innerHTML=`<p class="ey">Photo spot</p><h2 id="mTitle">Photo wall</h2>${list.length?`<div class="wall">${list.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Group photo"></a>`).join('')}</div>`:'<p>No photos yet. Take the first one!</p>'}`;openModal()}
+
+/* ===================== 5. ski race together ===================== */
+let raceHeat=0,raceFinish=0;
+function raceStart(){raceHeat=Math.floor(Date.now()/15000);raceFinish=0;extraP.rc=[raceHeat,0]}
+function raceMates(){const out=[];for(const o of others.values())if(Array.isArray(o.rc)&&Math.abs(o.rc[0]-raceHeat)<=1)out.push(o);return out}
+function racePlace(s){const mates=raceMates().filter(o=>o.a==='ski');if(!mates.length)return '';let ahead=0;for(const o of mates){if(o.rc[1]&&o.rc[1]>0)ahead++;else if(o.tz>s.z)ahead++}return ` · ${['1st','2nd','3rd','4th','5th'][Math.min(4,ahead)]} of ${mates.length+1}`}
+function raceResult(ms){raceFinish=ms;extraP.rc=[raceHeat,ms];send(true);setTimeout(()=>{const el=$('#raceBox');if(!el)return;const rows=[{name:player.name+' (you)',ms}];for(const o of raceMates())if(o.rc[1])rows.push({name:o.name,ms:o.rc[1]});
+  if(rows.length<2){el.innerHTML='<p class="ap">Race a friend: ride the gondola together and you start side by side.</p>';return}rows.sort((a,b)=>a.ms-b.ms);el.innerHTML='<b>Race results</b><ol class="board">'+rows.map(r=>`<li><span>${esc(r.name)}</span><b>${(r.ms/1000).toFixed(2)} s</b></li>`).join('')+'</ol>'},2500)}
+
+/* ===================== 6. carol corner: play together ===================== */
+const CAROL={x:12.5,z:1};
+{const g=new THREE.Group();g.position.set(CAROL.x+1.6,0,CAROL.z);g.rotation.y=-PI/2;addTown(g);
+  const pi=new THREE.Mesh(rbox(2.6,1.1,1.3,.08),M(0xfffaf7));pi.position.y=.85;g.add(pi);const k=new THREE.Mesh(box(2.3,.06,.38),M(0x3a2a32));k.position.set(0,1.12,.5);g.add(k);const lid=new THREE.Mesh(box(2.6,.06,1.2),M(0xf4a7b9));lid.position.set(0,1.85,-.35);lid.rotation.x=.9;g.add(lid);
+  const bs=new THREE.Group();bs.position.set(CAROL.x+.5,0,CAROL.z-3);addTown(bs);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.4,8),GOLD);pole.position.y=1.2;bs.add(pole);const bar=new THREE.Mesh(box(1.6,.08,.08),GOLD);bar.position.y=2.3;bs.add(bar);
+  for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10,0,PI*2,0,PI*.6),GOLD);b.rotation.x=PI;b.position.set(-.55+i*.55,2.1,0);bs.add(b)}
+  obstacles.push({x:CAROL.x+1.6,z:CAROL.z,r:1.3},{x:CAROL.x+.5,z:CAROL.z-3,r:.4});interact.push({type:'carol',pos:new THREE.Vector3(CAROL.x-.5,0,CAROL.z-1)})}
+const JB_MEL='E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4 G4'.split(' ');
+let carolCh=null,carolPart='piano',lastNoteFrom={},noteSeq=0;
+if(CLOUD)sbReady.then(c=>{if(!c)return;carolCh=c.channel('carol');carolCh.on('broadcast',{event:'n'},({payload})=>hearNote(payload)).subscribe()});
+function sendNote(kind,n){noteSeq++;const p={u:player.name,k:kind,n,x:+player.x.toFixed(1),z:+player.z.toFixed(1)};if(carolCh)carolCh.send({type:'broadcast',event:'n',payload:p}).catch(()=>{});else{extraP.nt=[noteSeq,kind,n];send(true)}checkDuet(player.name,kind)}
+function hearNote(p){if(!p||typeof p.u!=='string'||p.u===player.name)return;if(Math.hypot((+p.x||0)-player.x,(+p.z||0)-player.z)>40)return;
+  if(p.k==='bell')bellNote(1318);else{const f=PNOTES.find(q=>q[0]===p.n);if(f)pianoNote(f[1])}
+  const o=[...others.values()].find(o=>o.name===p.u);if(o)setBubble(o.av,p.k==='bell'?'*ding*':'♪ '+String(p.n).replace(/\d/,''));checkDuet(p.u,p.k)}
+function checkDuet(who,kind){lastNoteFrom[kind]={who,t:Date.now()};const a=lastNoteFrom.piano,b=lastNoteFrom.bell;if(a&&b&&a.who!==b.who&&Math.abs(a.t-b.t)<2500&&(!checkDuet.t||Date.now()-checkDuet.t>15000)){checkDuet.t=Date.now();toast('Duet! You are playing Jingle Bells together');chime(2093);markTask('duet')}}
+function openCarol(){
+  mBody.innerHTML=`<p class="ey">Carol corner</p><h2 id="mTitle">Play Jingle Bells together</h2><p>One person plays the tune on the piano, another rings the bells on the beat. Everyone nearby hears you.</p>
+<div class="chips" id="cPart"><button data-p="piano" aria-pressed="${carolPart==='piano'}">Piano (the tune)</button><button data-p="bell" aria-pressed="${carolPart==='bell'}">Bells (the beat)</button></div><div id="cBody"></div>`;openModal();
+  mBody.querySelectorAll('#cPart button').forEach(b=>b.onclick=()=>{carolPart=b.dataset.p;openCarol()});
+  const el=$('#cBody');
+  if(carolPart==='piano'){let step=0;const whites=PNOTES.filter(n=>!n[0].includes('#')).slice(0,10);
+    el.innerHTML=`<div class="piano" style="height:150px">${whites.map(n=>`<button class="wk" data-n="${n[0]}" aria-label="${n[0]}"><span>${n[0].replace(/\d/,'')}</span></button>`).join('')}</div><p class="ap" id="cMsg">Follow the glowing key.</p>`;
+    const mark=()=>{el.querySelectorAll('.hint').forEach(x=>x.classList.remove('hint'));const b=el.querySelector(`[data-n="${JB_MEL[step]}"]`);b&&b.classList.add('hint')};mark();
+    el.querySelectorAll('[data-n]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();const n=b.dataset.n,f=PNOTES.find(q=>q[0]===n);pianoNote(f[1]);sendNote('piano',n);b.classList.add('down');setTimeout(()=>b.classList.remove('down'),160);
+      if(n===JB_MEL[step]){step++;if(step>=JB_MEL.length){step=0;$('#cMsg').textContent='Bravo! Again from the top.';chime(2093)}}mark()})}
+  else{el.innerHTML=`<button class="bigbell" id="ring" aria-label="Ring the bells">🔔</button><div class="beat" id="beat"></div><p class="ap">Tap the bell when the dot lights up, or whenever you like!</p>`;
+    $('#ring').onpointerdown=e=>{e.preventDefault();bellNote(1318);sendNote('bell','B');$('#ring').classList.remove('hit');void $('#ring').offsetWidth;$('#ring').classList.add('hit')};
+    const bt=$('#beat');bt.innerHTML='<i></i><i></i><i></i><i></i>';let k=0;const iv=setInterval(()=>{if(!document.body.contains(bt)){clearInterval(iv);return}bt.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',i===k%4));k++},500)}}
+
+/* ===================== ski: always a way to try again ===================== */
+$('#skiRestart').onclick=()=>{if(!ski)return;closeModal();startSki.again=true;startSki()};
 
 /* ---------------- loop ---------------- */
 $('#day').textContent=dayText();setInterval(()=>{$('#day').textContent=dayText();refreshCalFace()},60000);addEventListener('hashchange',()=>{refreshCalFace();$('#day').textContent=dayText()});
@@ -3199,9 +3395,9 @@ renderer.setAnimationLoop(()=>{
     updateBuild(dt);
     updatePrompt();send(false);
   }
-  for(const o of others.values()){const k=Math.min(1,dt*10);if(Math.hypot(o.tx-o.x,o.tz-o.z)>30){o.x=o.tx;o.z=o.tz}o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;let d=o.tr-o.ry;d=Math.atan2(Math.sin(d),Math.cos(d));o.ry+=d*k;o.av.g.position.set(o.x,o.y||0,o.z);o.av.g.rotation.y=o.ry;animateAvatar(o.av,dt,o.m,now)}
-  updateLiftRiders(now);
-  updateBalls(dt);updateTrain(dt);updateDeer(dt);updateRolling(dt);updateCamera(dt,T);composer.render();
+  for(const o of others.values()){if(o.a==='sleigh'&&o.av.g.parent===sleigh){animateAvatar(o.av,dt,false,now);continue}const k=Math.min(1,dt*10);if(Math.hypot(o.tx-o.x,o.tz-o.z)>30){o.x=o.tx;o.z=o.tz}o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;let d=o.tr-o.ry;d=Math.atan2(Math.sin(d),Math.cos(d));o.ry+=d*k;o.av.g.position.set(o.x,o.y||0,o.z);o.av.g.rotation.y=o.ry;animateAvatar(o.av,dt,o.m,now)}
+  updateLiftRiders(now);updateSleigh(dt,T);checkPhoto();
+  if(photoWant)grabPhoto();updateBalls(dt);updateTrain(dt);updateDeer(dt);updateRolling(dt);updateCamera(dt,T);composer.render();
 });
 </script>
 </body>

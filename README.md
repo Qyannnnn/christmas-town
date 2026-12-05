@@ -163,3 +163,17 @@ Controls: WASD or the arrow keys to walk (or tap the ground, or use the joystick
   - **Finish:** a FINISH arch with snow confetti.
   - **Crashes:** trees make you tumble instead of ending the run, and the flag line bounces you back in.
 - **Leaderboard:** run `ski-leaderboard.sql` once in the Supabase SQL Editor. It creates `ski_runs` plus the `town_ski_standings()` and `town_ski_record_win()` functions that the ski hut uses.
+
+## Update: together-games (5 Dec)
+
+1. Replace `index.html` in your GitHub repo with the new one.
+2. In Supabase > SQL Editor, paste all of `games.sql` and press Run (safe to run again). If you never ran `ski-leaderboard.sql`, run that too.
+
+New in town:
+- Account button (person icon, top right): Wardrobe, Secret Santa, Sign out.
+- Santa's sleigh at the old park: up to 4 people fly over the town together. Leaves every 80 seconds.
+- Photo spot (pink ring south of the giant tree): start the countdown, everyone in the ring gets the photo. Download it or hang it on the photo wall.
+- Carol corner beside the tree: one plays piano, one rings bells, everyone nearby hears it.
+- Snowball fight: Snow > Teams and scores. Team Pink vs Team Mint, daily champion.
+- Ski race: ride down together and see your place live, plus race results at the end. "Try again" button always there.
+- Secret Santa: people join from the account menu, you press "Draw names" (only you see it), names revealed on 25 Dec.
