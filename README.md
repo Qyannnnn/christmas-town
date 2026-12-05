@@ -146,3 +146,20 @@ Controls: WASD or the arrow keys to walk (or tap the ground, or use the joystick
   3. Add the room's props in the `P` object inside `buildRoom()`.
   4. Write its activity in `ACTS{}`.
 - To change the colours, the pastel palette is in `HC`, `COLS` and the `col:` values in `SHOPS[]`.
+
+## Update: wardrobe, smoother walking, better ski hill
+
+- **Wardrobe** (button in the bottom bar): eight hats (Santa, bobble beanie, elf, reindeer antlers, big bow, earmuffs, top hat, none), hat colour, coat, scarf and mitten colours, and an extra (round glasses, jingle bell, angel wings, rosy cheeks). Everyone sees your outfit. It's saved to your account (`xv-outfit` in `user_state`) and sent in presence as `o` ("hat|hatColour|scarf|mittens|extra").
+- **Walking:** `stepMove()` slides around trees and buildings instead of stopping dead, and lets you walk out if you're stuck inside something. `pathWatch()` re-routes a tap-to-walk route once, then stops if it still can't get through. Keys and the joystick reset when the app is hidden, on Cmd/Ctrl, and when a finger leaves the joystick.
+- **Who's in town:** only people who are online are shown. Hiding the app takes you out of town (presence untrack) until you come back.
+- **Ski hill:**
+  - A forest along the run and the gondola line, a mountain range behind the summit, and longer view distance in ski mode (`skiFog()`).
+  - The gondola camera sits beside the cable instead of behind it.
+- **Ski run** (`skiGo()`):
+  - **Jumps:** 3 ramps. Hold Space or ↑, or tap **Spin trick**, in the air for a 360 (-1.0 s). Land cleanly for -0.5 s; land mid-spin and you tumble.
+  - **Speed arches:** 4 candy-cane arches give a speed boost.
+  - **Stars and presents:** 40 gold stars (-0.2 s each) and the presents (-0.5 s each).
+  - **Your best run:** a ghost of your best run races with you.
+  - **Finish:** a FINISH arch with snow confetti.
+  - **Crashes:** trees make you tumble instead of ending the run, and the flag line bounces you back in.
+- **Leaderboard:** run `ski-leaderboard.sql` once in the Supabase SQL Editor. It creates `ski_runs` plus the `town_ski_standings()` and `town_ski_record_win()` functions that the ski hut uses.
