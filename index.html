@@ -2636,49 +2636,67 @@ async function loadCloudState(){const {data}=await sb.from('user_state').select(
 function cloudRoom(uid){
   const visit=crypto.randomUUID();
   const channel=sb.channel('town',{config:{presence:{key:uid}}});
-  let listener=null,ready=false,latest=null,timer=null,sending=false,lastAt=0;
+  let listener=null,ready=false,current=null,registered=false,registering=false;
+  let generation=0,retry=null,moveTimer=null,peers=[];
+  const positions=new Map();
+  function status(message){
+    liveStatus=message;
+    if(joined)renderWho();
+  }
   function emit(){
-    if(!listener)return;
-    const peers=[];
+    listener?.({peers:peers.map(p=>({...p,presence:positions.get(p.peer)||p.presence}))});
+  }
+  function sync(){
+    peers=[];
     for(const [account,entries] of Object.entries(channel.presenceState())){
       for(const entry of entries){
         const id=entry.visit||entry.presence_ref;
         peers.push({peer:account+'/'+id,account,presence:entry,sameTab:account===uid&&id===visit});
       }
     }
-    listener({peers});
+    const active=new Set(peers.map(p=>p.peer));
+    for(const key of positions.keys())if(!active.has(key))positions.delete(key);
+    emit();
+    queueMove();
   }
-  function schedule(delay=0){
-    if(ready&&latest&&!sending&&timer===null){
-      timer=setTimeout(flush,Math.max(delay,500-(performance.now()-lastAt)));
-    }
+  function queueMove(){
+    if(!ready||!registered||!current||moveTimer!==null)return;
+    moveTimer=setTimeout(()=>{
+      moveTimer=null;
+      if(ready&&registered)channel.send({type:'broadcast',event:'avatar',payload:{account:uid,state:current}}).catch(()=>{});
+    },150);
   }
-  async function flush(){
-    timer=null;
-    if(!ready||!latest)return;
-    sending=true;
-    const state=latest;
-    lastAt=performance.now();
-    let ok=false;
-    try{ok=(await channel.track(state))==='ok'}catch{}
-    sending=false;
-    if(ok&&latest===state)latest=null;
-    if(!ok&&ready)liveStatus='Reconnecting to town…';
-    if(ok&&ready&&liveStatus){liveStatus='';renderWho()}
-    if(!ok)renderWho();
-    schedule(ok?0:2000);
+  async function register(){
+    if(!ready||registered||registering||retry!==null||!current)return;
+    registering=true;
+    const attempt=generation;
+    let result;
+    try{result=await channel.track(current)}catch(error){result=error.message}
+    if(attempt!==generation)return;
+    registering=false;
+    if(result==='ok'){registered=true;status('');queueMove();return}
+    status('Avatar sync failed ('+String(result).slice(0,100)+')');
+    retry=setTimeout(()=>{retry=null;register()},5000);
   }
-  let current=null;
-  channel.on('presence',{event:'sync'},emit).subscribe(status=>{
-    ready=status==='SUBSCRIBED';
-    liveStatus=ready?'':'Reconnecting to town…';
-    if(ready){latest=current;schedule()}
-    else if(listener){listener({peers:[]})}
-    if(joined)renderWho();
-  });
+  channel.on('presence',{event:'sync'},sync)
+    .on('broadcast',{event:'avatar'},({payload})=>{
+      const state=payload?.state,key=payload?.account+'/'+state?.visit;
+      if(!Number.isFinite(state?.x)||!Number.isFinite(state?.z)||!peers.some(p=>p.peer===key&&!p.sameTab))return;
+      positions.set(key,state);emit();
+    })
+    .subscribe((event,error)=>{
+      generation++;
+      clearTimeout(retry);retry=null;
+      clearTimeout(moveTimer);moveTimer=null;
+      registering=false;registered=false;ready=event==='SUBSCRIBED';
+      if(ready){status('Joining live town…');register();return}
+      positions.clear();peers=[];emit();
+      const detail=error?.message||error?.reason||event;
+      status('Live town offline ('+String(detail).slice(0,140)+')');
+    });
   return {
     onPeers(callback){listener=callback;emit()},
-    async presence(state){current={...state,visit};latest=current;schedule()}
+    async presence(state){current={...state,visit};if(registered)queueMove();else register()}
   };
 }
 // presents that arrive even when you are not online
