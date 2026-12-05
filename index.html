@@ -341,6 +341,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .tools{display:flex;flex-direction:column;gap:8px}.tools label{font-weight:800;font-size:13px;margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #f3d1dc;background:#fff;font-weight:700;color:#5a2a3a}.chips button[aria-pressed=true]{background:var(--acc);border-color:#c2557a}
 .sw2{display:flex;gap:8px;flex-wrap:wrap}.sw2 button{width:40px;height:40px;border-radius:50%;border:2px solid #f3d1dc}.sw2 button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 5px #c2557a}
+.card3 .inside p,.hand{white-space:pre-wrap}
 .tin{border:1.5px solid #f3d1dc;border-radius:12px;padding:10px 12px;font:600 16px Nunito,sans-serif;color:#5a2a3a;background:#fff;-webkit-user-select:text;user-select:text;width:100%}
 .case{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .ci{border:none;background:#fff;border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:inset 0 0 0 1.5px #f3d1dc;color:#5a2a3a;font-weight:800;font-size:14px}.ci:hover{background:#fff4f7}
@@ -833,18 +834,26 @@ const MAILPOS=new THREE.Vector3(7,0,66);
 const mailTag=bubbleSprite('A letter for you',{bg:'#f29bb4',fg:'#1a1630',h:.55});mailTag.position.set(MAILPOS.x,3,MAILPOS.z);scene.add(mailTag);
 
 /* ---------------- ski hill ---------------- */
-const SKI={x:28,zb:-50,zt:-140,H:46,half:18};
+const SKI={x:28,zb:-50,zt:-440,H:112,half:10};
+function trailX(z){
+  const d=z-SKI.zt;
+  return SKI.x+14*Math.sin(d/30)*Math.min(1,Math.max(0,(d-12)/32));
+}
 const slopeY=z=>z>=SKI.zb?0:Math.min(SKI.H,(SKI.zb-z)/(SKI.zb-SKI.zt)*SKI.H);
-const hillY=(x,z)=>{const s=slopeY(z);const off=Math.abs(x-SKI.x)-SKI.half;return s+(off>0?Math.min(14,off*.35)*(s>0?1:0):0)+(s>0?Math.sin(x*.21)*Math.cos(z*.17)*.6*Math.min(1,s/6)*(Math.abs(x-SKI.x)>SKI.half?1:0):0)};
+const hillY=(x,z)=>{const s=slopeY(z);const off=Math.abs(x-trailX(z))-SKI.half;return s+(off>0?Math.min(14,off*.35)*(s>0?1:0):0)+(s>0?Math.sin(x*.21)*Math.cos(z*.17)*.6*Math.min(1,s/6)*(Math.abs(x-trailX(z))>SKI.half?1:0):0)};
 const skiTrees=[],gifts=[];
 {
-  const hg=new THREE.PlaneGeometry(280,120,90,44);hg.rotateX(-PI/2);hg.translate(SKI.x-10,0,(SKI.zb+SKI.zt)/2-2);
+  const hg=new THREE.PlaneGeometry(280,SKI.zb-SKI.zt+30,90,150);hg.rotateX(-PI/2);hg.translate(SKI.x-10,0,(SKI.zb+SKI.zt)/2-2);
   const p=hg.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,z<SKI.zb+2?hillY(x,z)+.03:.03)}hg.computeVertexNormals();
   const hill=new THREE.Mesh(hg,M(0xfff7fa));hill.receiveShadow=true;scene.add(hill);
   // ski run edges: little flags
-  for(let z=SKI.zb-4;z>SKI.zt+4;z-=7)for(const s of[-1,1]){const x=SKI.x+s*SKI.half,y=slopeY(z);mesh(new THREE.CylinderGeometry(.05,.05,1.6,5),M(0xfbe4ec),x,y+.8,z);mesh(new THREE.PlaneGeometry(.6,.4),s<0?RED:M(0x3a5bbf,{side:THREE.DoubleSide}),x+.3,y+1.4,z)}
-  for(let i=0;i<34;i++){const x=SKI.x+(rnd()*2-1)*(SKI.half-2),z=SKI.zt+10+rnd()*(SKI.zb-SKI.zt-22);if(Math.abs(x-SKI.x)<2.5&&z>SKI.zt+80)continue;skiTrees.push({x,z,y:slopeY(z)})}
-  const lift=[];for(let i=0;i<7;i++){const t=i/6,z=SKI.zb+4+(SKI.zt+6-SKI.zb-4)*t,x=SKI.x+SKI.half+6;lift.push([x,slopeY(z),z]);mesh(rbox(.6,7,.6,.1),M(0xffffff),x,slopeY(z)+3.5,z);mesh(box(3,.3,.3),M(0xffffff),x,slopeY(z)+7,z)}
+  for(let z=SKI.zb-4;z>SKI.zt+4;z-=7)for(const s of[-1,1]){const x=trailX(z)+s*SKI.half,y=slopeY(z);mesh(new THREE.CylinderGeometry(.05,.05,1.6,5),M(0xfbe4ec),x,y+.8,z);mesh(new THREE.PlaneGeometry(.6,.4),s<0?RED:M(0x3a5bbf,{side:THREE.DoubleSide}),x+.3,y+1.4,z)}
+  // A repeatable slalom leaves a clear route around every tree.
+  for(let i=0,z=SKI.zt+32;z<SKI.zb-10;i++,z+=15){
+    const x=trailX(z)+[0,3.5,-3.5,1,-2][i%5];
+    skiTrees.push({x,z,y:slopeY(z)});
+  }
+  const lift=[];for(let i=0;i<7;i++){const t=i/6,z=SKI.zb+4+(SKI.zt+6-SKI.zb-4)*t,x=SKI.x+33;lift.push([x,slopeY(z),z]);mesh(rbox(.6,7,.6,.1),M(0xffffff),x,slopeY(z)+3.5,z);mesh(box(3,.3,.3),M(0xffffff),x,slopeY(z)+7,z)}
   // ski hut at the bottom
   const hut=building({w:8,d:6,h:4.5,col:0xd9c8f0,sign:'Ski Hut',roof:'gable',awn:'blue'});hut.g.position.set(SKI.x,0,SKI.zb+12);hut.g.updateMatrixWorld(true);
   lightsAlong(hut.g,-4,4,4.3,3.2,10,.25);bake(hut.g);
@@ -853,7 +862,7 @@ const skiTrees=[],gifts=[];
 }
 let myChair=null;
 const GONDS=[];
-const liftA=new THREE.Vector3(SKI.x+SKI.half+6,7,SKI.zb+4),liftB=new THREE.Vector3(SKI.x+SKI.half+6,slopeY(SKI.zt+6)+7,SKI.zt+6);
+const liftA=new THREE.Vector3(SKI.x+33,7,SKI.zb+4),liftB=new THREE.Vector3(SKI.x+33,slopeY(SKI.zt+6)+7,SKI.zt+6);
 const LIFT_OFF=1.3;{for(const sx of[-1,1]){const a=liftA.clone(),b=liftB.clone();a.x+=sx*LIFT_OFF;b.x+=sx*LIFT_OFF;const c=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a,b),1,.05,6),M(0x6a5a64,{metalness:.5,roughness:.4}));scene.add(c)}
   for(const e of[liftA,liftB]){const bw=new THREE.Mesh(new THREE.TorusGeometry(LIFT_OFF,.12,8,28),M(0xd8d8e2,{metalness:.6,roughness:.35}));bw.rotation.x=PI/2;bw.position.copy(e);scene.add(bw);const post=new THREE.Mesh(rbox(.5,e.y,.5,.1),M(0xffffff));post.position.set(e.x,e.y/2-(e===liftB?0:0),e.z);post.position.y=(e.y+(e===liftB?slopeY(SKI.zt+6):0))/2;post.scale.y=(e.y-(e===liftB?slopeY(SKI.zt+6):0))/e.y;scene.add(post)}}
 /* ---------------- Snowball Park: fenced snowy field, pink presents, frosted trees, snow forts ---------------- */
@@ -1154,7 +1163,7 @@ function townGround(x,z){
   return true;
 }
 const keys=new Set();
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys.add(e.code);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+addEventListener('keydown',e=>{if(e.isComposing||e.target.isContentEditable||e.target.closest?.('input,textarea,select'))return;keys.add(e.code);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
   if((e.code==='KeyF'||e.code==='Enter')&&joined&&(mode==='walk'||mode==='shop')&&!modalOpen()&&near){e.preventDefault();openThing(near)}
   if(e.code==='Escape'){if($('#room').classList.contains('on')&&!$('#modal').classList.contains('on')){closeShopAct();return}if(mode==='shop'&&!modalOpen()){leaveShop();return}$('#snowMenu').classList.remove('on');closeModal();closeMap();$('#musicPanel').classList.add('hidden');if($('#stage').classList.contains('on'))closeStage();else exitAdvent();$('#say').classList.remove('on');$('#go').classList.remove('on')}});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
@@ -1328,7 +1337,7 @@ function openThing(it){
   if(it.type==='mail')openLetter();
 else if(it.type==='advent')enterAdvent();
   else if(it.type==='wheel')startRide();
-  else if(it.type==='ski')startSki();
+  else if(it.type==='ski')openSkiHut();
   else if(it.type==='shop')enterShop(it.name);
   else if(it.type==='act')openShopAct(it.act);
   else if(it.type==='door')leaveShop();
@@ -1486,7 +1495,7 @@ function endRide(){
 $('#rideExit').onclick=endRide;
 
 /* ---------------- ski run ---------------- */
-let ski=null,skier=null;const skiBest=store.get('xv-ski',null);let best=skiBest;
+let ski=null,skier=null;
 const giftMat=[M(0xf4a7b9),M(0xb8cdf0),M(0xfbe7a1),M(0x9ed6bd)];
 // Nearby boarders share one cabin. Seat order is identical on every screen.
 const guestCabins=new Map(), spareCabins=[];
@@ -1547,6 +1556,7 @@ function skiStartX(){
   return SKI.x+[0,-1.7,1.7,-3.4,3.4][lane];
 }
 function startSki(){
+  steer=0;
   mode='ski';player.av.g.visible=false;camera.fov=58;camera.updateProjectionMatrix();hts.enabled=vts.enabled=false;
   ['#actions','#zoom','#keyhint','#joy','#prompt','#hud'].forEach(s=>$(s).classList.add('hidden'));$('#skiHud').classList.remove('hidden');document.body.classList.add('skimode');near=null;
   if(!skier){skier=makeAvatar(player.color,player.name,true,null);const sk=new THREE.MeshStandardMaterial({color:0x3a5bbf});
@@ -1554,7 +1564,7 @@ function startSki(){
     for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.3,5),M(0xfbe4ec));p.position.set(s*.6,.6,-.25);p.rotation.x=.5;skier.inner.add(p)}}
   skier.g.visible=true;
   for(const g of gifts)scene.remove(g.m);gifts.length=0;
-  for(let i=0;i<14;i++){const z=SKI.zt+16+i*(SKI.zb-SKI.zt-26)/14,x=SKI.x+(rnd()*2-1)*(SKI.half-3);const m=new THREE.Mesh(rbox(.8,.7,.8,.1),giftMat[i%4]);m.position.set(x,slopeY(z)+.5,z);m.castShadow=true;scene.add(m);gifts.push({m,x,z,got:false})}
+  for(let i=0;i<14;i++){const z=SKI.zt+16+i*(SKI.zb-SKI.zt-26)/14,x=trailX(z)+(i%2===0?5.8:-5.8);const m=new THREE.Mesh(rbox(.8,.7,.8,.1),giftMat[i%4]);m.position.set(x,slopeY(z)+.5,z);m.castShadow=true;scene.add(m);gifts.push({m,x,z,got:false})}
   ski={x:skiStartX(),z:SKI.zt+4,th:0,v:0,t:0,got:0,state:'lift',lt:0,cd:3,crash:0};lookYaw=0;lookPitch=0;
   if(!startSki.again){myChair.visible=true;$('#liftSkip').hidden=false;$('#liftView').hidden=false;liftView='outside';$('#liftView').textContent='View: '+LV.outside;$('#skiStats').textContent='Riding the chairlift up';setBubble(skier,'Wheee, up we go!')}else liftDone(true);startSki.again=false;send(true);
 }
@@ -1576,23 +1586,68 @@ function updateSki(dt){
     s.t+=dt;let st=steer;if(keys.has('KeyA')||keys.has('ArrowLeft'))st=-1;if(keys.has('KeyD')||keys.has('ArrowRight'))st=1;
     // camera looks downhill (+z), so screen left is +x
     s.th=Math.max(-1.1,Math.min(1.1,s.th-st*dt*2.4));if(!st)s.th*=1-dt*.8;
-    if(s.crash>0){s.crash-=dt;s.v*=1-dt*2}else s.v=Math.min(19,s.v+dt*(7*Math.cos(s.th)-.25*s.v));
+    s.v=Math.min(19,s.v+dt*(7*Math.cos(s.th)-.25*s.v));
     s.x+=Math.sin(s.th)*s.v*dt;s.z+=Math.cos(s.th)*s.v*dt;
-    if(Math.abs(s.x-SKI.x)>SKI.half-1){s.x=SKI.x+Math.sign(s.x-SKI.x)*(SKI.half-1);s.th*=-.4;s.v*=.7}
-    for(const t of skiTrees)if(s.crash<=0&&(t.x-s.x)**2+(t.z-s.z)**2<1.1){s.crash=.9;s.v*=.25;thud();setBubble(skier,'Oof!')}
+    const loss=skiLoss(s.x,s.z);
+    if(loss){s.state='lost';s.crash=1;thud();skier.g.position.set(s.x,slopeY(s.z),s.z);finishSki(loss);return}
     for(const g of gifts)if(!g.got&&(g.x-s.x)**2+(g.z-s.z)**2<1.8){g.got=true;g.m.visible=false;s.got++;chime(1318+s.got*40)}
     $('#skiStats').textContent=`${s.got} present${s.got===1?'':'s'} · ${s.t.toFixed(1)}s`;
     if(s.z>=SKI.zb-1){s.state='done';finishSki()}
   }
-  const y=slopeY(s.z);skier.g.position.set(s.x,y,s.z);skier.g.rotation.y=s.th;skier.inner.rotation.z=-steer*.2;skier.inner.rotation.x=s.crash>0?Math.sin(s.crash*12)*.3:.12;
+  const y=slopeY(s.z);skier.g.position.set(s.x,y,s.z);skier.g.rotation.y=s.th;skier.inner.rotation.z=-steer*.2;skier.inner.rotation.x=s.state==='lost'?1.2:.12;
   for(const g of gifts)g.m.rotation.y+=dt*2;
 }
-function finishSki(){
-  const s=ski,score=s.got*2-s.t;if(s.got>=10)markTask('ski10');const isBest=best===null||score>best.score;if(isBest){best={score,t:s.t,got:s.got};store.set('xv-ski',best)}
-  mBody.innerHTML=`<p class="ey">Ski hill</p><h2 id="mTitle">${s.got>=10?'Snow pro!':s.got>=5?'Nice run!':'You made it down!'}</h2>
-<p><b>${s.t.toFixed(1)} seconds</b> and <b>${s.got} of ${gifts.length} presents</b>.${isBest?' That is your best run yet.':` Your best: ${best.t.toFixed(1)}s with ${best.got} presents.`}</p>
-<div class="btnrow"><button class="pbtn" id="skiAgain">Ski again</button><button class="pbtn alt" id="skiHome">Back to town</button></div>`;
-  openModal();$('#skiAgain').onclick=()=>{closeModal();startSki.again=true;startSki()};$('#skiHome').onclick=()=>{closeModal();endSki()};
+function skiLoss(x,z){
+  if(Math.abs(x-trailX(z))>SKI.half-.6)return 'You fell outside the flags.';
+  if(skiTrees.some(t=>(x-t.x)**2+(z-t.z)**2<1.45**2))return 'You hit a tree.';
+  return '';
+}
+function timeLabel(ms){return (ms/1000).toFixed(2)+' s'}
+async function loadSkiBoard(el){
+  if(!el)return;
+  if(!sb||!me){el.textContent='Sign in to see the town leaderboard.';return}
+  try{
+    const {data,error}=await sb.rpc('town_ski_board');
+    if(error)throw error;
+    if(!data.length){el.textContent='No finishers yet. Be the first!';return}
+    const table=document.createElement('table');
+    table.style.cssText='width:100%;text-align:left;font-variant-numeric:tabular-nums';
+    table.innerHTML='<thead><tr><th>Rank</th><th>Skier</th><th>Best time</th><th>Gifts</th></tr></thead>';
+    const body=table.createTBody();
+    for(const row of data){
+      const tr=body.insertRow();
+      for(const v of ['#'+row.place,row.skier+(row.mine?' (you)':''),timeLabel(row.time_ms),row.presents])tr.insertCell().textContent=v;
+      if(row.mine)tr.style.fontWeight='bold';
+    }
+    el.replaceChildren(table);
+  }catch(error){el.textContent='Leaderboard unavailable: '+error.message}
+}
+function openSkiHut(){
+  mBody.innerHTML='<p class="ey">Ski hut</p><h2 id="mTitle">Christmas slalom</h2><p>Use ← and →, A and D, or the on-screen arrows to steer. Stay between the flags and dodge the trees. A fall ends your run.</p><button class="pbtn" id="startSlalom">Ride the lift</button><h3>Town leaderboard</h3><p>Fastest finish wins. Gifts break a time tie.</p><div id="skiBoard">Loading times…</div>';
+  openModal();loadSkiBoard($('#skiBoard'));
+  $('#startSlalom').onclick=()=>{closeModal();startSki()};
+}
+function finishSki(loss=''){
+  const run=ski,ms=Math.max(1,Math.round(run.t*1000));
+  if(!loss&&run.got>=10)markTask('ski10');
+  mBody.innerHTML='<p class="ey">Christmas slalom</p><h2 id="mTitle">'+(loss?'Run ended':'Finish!')+'</h2><p>'+(loss?loss+' This run does not count.':timeLabel(ms)+' · '+run.got+' presents')+'</p><div class="btnrow"><button class="pbtn" id="skiAgain">Race again</button><button class="pbtn alt" id="skiHome">Back to town</button></div><p id="skiSave" aria-live="polite"></p><h3>Town leaderboard</h3><div id="skiBoard">Loading times…</div>';
+  openModal();
+  const board=$('#skiBoard'),status=$('#skiSave');
+  async function save(){
+    status.textContent='Saving your finish…';
+    try{
+      const {error}=await sb.rpc('town_ski_finish',{elapsed_ms:ms,gifts_found:run.got});
+      if(error)throw error;
+      status.textContent='Finish recorded. Your best run counts.';
+    }catch(error){
+      status.textContent='Could not save this finish. ';
+      const retry=document.createElement('button');retry.textContent='Retry save';retry.onclick=save;status.append(retry);
+    }
+    await loadSkiBoard(board);
+  }
+  if(!loss&&sb&&me)save();else loadSkiBoard(board);
+  $('#skiAgain').onclick=()=>{closeModal();startSki.again=true;startSki()};
+  $('#skiHome').onclick=()=>{closeModal();endSki()};
 }
 function skiCamera(dt){
   if(!ski)return;
@@ -1629,7 +1684,7 @@ async function connect(adapter){
       let o=others.get(key);const col=/^#[0-9a-f]{6}$/i.test(pr.c)?pr.c:'#8ab4ff';
       if(!o){o={av:makeAvatar(col,n,false,key),x:pr.x,z:pr.z,ry:pr.r||0,et:pr.t,name:n,a:''};others.set(key,o);if(joined)toast(`${n} walked into town`)}
       o.account=p.account||p.peer;
-      o.tx=Math.max(-260,Math.min(260,pr.x));o.tz=Math.max(-160,Math.min(240,pr.z));o.inShop=o.tz>150;o.tr=+pr.r||0;o.m=!!pr.m;
+      o.tx=Math.max(-260,Math.min(260,pr.x));o.tz=Math.max(SKI.zt-12,Math.min(240,pr.z));o.inShop=o.tz>150;o.tr=+pr.r||0;o.m=!!pr.m;
       const a=ACT[pr.a]?pr.a:'';if(a!==o.a){o.a=a;if(a&&a!=='shop'&&joined)toast(`${n} is ${ACT[a]}`)}o.av.g.visible=true;o.y=Number.isFinite(pr.y)?pr.y:0;
       const lift=a==='ski'&&Number.isFinite(pr.lift)?Math.max(0,Math.min(1,pr.lift)):null;
       if(lift!==o.lift){o.lift=lift;o.liftAt=performance.now()}
@@ -2194,9 +2249,9 @@ ACTS.card=el=>{
 <label for="cTo">To</label><input id="cTo" class="tin" maxlength="16" placeholder="Grandma"><label for="cMsg">Message</label><textarea id="cMsg" class="tin" maxlength="160" rows="3" placeholder="Thank you for..."></textarea>
 <div class="btnrow"><button class="pbtn alt" id="cPin">Pin it on the tree</button><button class="pbtn" id="cSeal">Seal it in an envelope</button></div></div></div>`;
   el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{st.front=b.dataset.v;el.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
-  wireSw(el,(n,v)=>{st.bg=v;draw()});$('#cTo').oninput=e=>{st.to=clean(e.target.value);draw()};$('#cMsg').oninput=e=>{st.msg=clean2(e.target.value);draw()};draw();
-  $('#cSeal').onclick=()=>{if(!st.msg){say('Write a little message first!');return}crinkle();giveHeld('card',{to:st.to,msg:st.msg},'Sealed with a kiss. Tap Read any time to open it again.')};
-  $('#cPin').onclick=async()=>{if(!st.msg){say('Write a little message first!');return}const ok=await notesStore.add({name:player.name,text:(st.to?`Dear ${st.to}, `:'')+st.msg,c:'#ffe3ec'});if(ok){markTask('cardpin');chime(1568);say('Pinned! Everyone can read it on the big tree now.')}};
+  wireSw(el,(n,v)=>{st.bg=v;draw()});$('#cTo').oninput=e=>{st.to=clean(e.target.value);draw()};$('#cMsg').oninput=e=>{st.msg=e.target.value.slice(0,160);draw()};draw();
+  $('#cSeal').onclick=()=>{if(!st.msg.trim()){say('Write a little message first!');return}crinkle();giveHeld('card',{to:st.to,msg:st.msg},'Sealed with a kiss. Tap Read any time to open it again.')};
+  $('#cPin').onclick=async()=>{if(!st.msg.trim()){say('Write a little message first!');return}const ok=await notesStore.add({name:player.name,text:(st.to?`Dear ${st.to}, `:'')+st.msg,c:'#ffe3ec'});if(ok){markTask('cardpin');chime(1568);say('Pinned! Everyone can read it on the big tree now.')}};
 };
 /* Music: a real little piano */
 let pianoKeysOn=false;
@@ -2219,6 +2274,7 @@ ACTS.piano=el=>{
 };
 let pianoPlay=null;
 addEventListener('keydown',e=>{if(!pianoKeysOn||!shopRoom.classList.contains('on')||e.repeat||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;const i=KEYMAP.indexOf(e.key.toLowerCase());if(i>=0&&pianoPlay){e.preventDefault();pianoPlay(PNOTES[i][0])}});
+document.addEventListener('focusin',e=>{if(e.target.matches('textarea,input')||e.target.isContentEditable)keys.clear()});
 /* Post Office: letter to Santa */
 ACTS.santa=el=>{
   const STAMPS=[['#f4a7b9','Snowflake'],['#9ed6bd','Tree'],['#b8cdf0','Star'],['#f6d69a','Bell']];let stamp=0;
@@ -2785,19 +2841,21 @@ setInterval(renderTask,30000);
 setInterval(()=>{if(!joined||mode!=='walk')return;if(Math.hypot(player.x,player.z)<15&&[...others.values()].some(o=>Math.hypot(o.x,o.z)<15))markTask('meet')},2000);
 
 /* ---------- new keepsake stage: Tess's words, photo, song and surprise ---------- */
-function showItem(n){
-  const k=KIND(n),wd=WD[new Date(2026,11,n).getDay()],C=adv(n);let art='';
+function showItem(n,draft){
+  const k=KIND(n),wd=WD[new Date(2026,11,n).getDay()],C=draft||adv(n);let art='';
   if(k==='globe')art=`<div class="globe"><div class="glass">${C.photo?`<img class="gph" src="${esc(C.photo)}" alt="${esc(C.caption||'A photo from 2026')}">`:'<div class="ph">A photo from 2026</div>'}<div class="gsnow"></div></div><div class="gbase"></div></div>`;
   if(k==='scroll')art=`<div class="scroll" id="scr"><div class="rod"></div><div class="paper"><p class="hand">${esc(C.words)}\n\n- Tess</p></div><div class="rod"></div></div>`;
   const sp=(C.song||'').match(/open\.spotify\.com\/(track|playlist|album)\/([A-Za-z0-9]+)/);
   if(k==='record')art=sp?`<iframe class="spot" title="Song for day ${n}" src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}?utm_source=generator" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><a class="pbtn alt" href="${esc(C.song)}" target="_blank" rel="noopener" style="text-decoration:none">Open in Spotify</a>`
     :`<div class="tt" id="tt"><div class="vinyl"></div><div class="arm"></div></div><button class="pbtn" id="playBtn">Play the song</button>${C.song?`<audio id="songAud" src="${esc(C.song)}" preload="none"></audio>`:''}`;
   if(k==='gift')art=`<div class="gift" id="gift" role="button" tabindex="0" aria-label="Open the present"><div class="gbox"></div><div class="glid"></div></div>`;
+  if(k!=='globe'&&C.photo)art+='<figure><img class="edimg" src="'+esc(C.photo)+'" alt="'+esc(C.caption||'Advent photo')+'">'+(C.caption?'<figcaption>'+esc(C.caption)+'</figcaption>':'')+'</figure>';
   const cap=k==='scroll'?'':k==='gift'?esc(C.words)+'<br><small>Tap the present to open it.</small>':esc(C.words)+(k==='globe'&&C.caption?`<br><small>${esc(C.caption)}</small>`:'');
   stage.innerHTML=`<div class="stagein"><button class="ib x" data-sx aria-label="Close" style="background:rgba(58,42,34,.12);color:#3a2a22;border:none">&times;</button><p class="ey">WINDOW ${n} · ${wd.toUpperCase()} · ${esc(C.theme).toUpperCase()}</p><h2 class="ttl" id="stT">the ${ORD(n)} of December</h2>${art}${cap?`<p class="cap" id="cap">${cap}</p>`:''}
-<div class="tasknote"><b>Today in town:</b> ${esc(C.task[0])}</div><button class="pbtn alt" data-sx>Back to the Advent House</button></div>`;
+<div class="tasknote"><b>Today in town:</b> ${esc(C.task[0])}</div>${isAdmin||(!CLOUD&&location.hash==='#edit')?'<button class="pbtn" id="editOpenDay">Edit photo and text</button>':''}<button class="pbtn alt" data-sx>Back to the Advent House</button></div>`;
   stage.setAttribute('aria-labelledby','stT');stage.classList.add('on');stage.scrollTop=0;
-  if(k==='scroll')setTimeout(()=>{$('#scr').classList.add('open');crinkle()},250);
+  const edit=$('#editOpenDay');if(edit)edit.onclick=()=>{closeStage();openEditor(n)};
+  if(k==='scroll')setTimeout(()=>{$('#scr')?.classList.add('open');crinkle()},250);
   if(k==='record'&&!sp){const tt=$('#tt'),b=$('#playBtn'),au=$('#songAud');
     const reset=()=>{tt.classList.remove('play');b.textContent='Play again';songStop=null;if(master&&musicOn)master.gain.setTargetAtTime(.32,actx.currentTime,.2)};
     b.onclick=()=>{if(songStop){songStop();songStop=null;tt.classList.remove('play');b.textContent='Play the song';return}
@@ -2905,6 +2963,7 @@ function authUI(){const f=$('#joinForm');
   return ()=>m}
 async function enterTown(user,prof){me=user;isAdmin=CONFIG.adminEmail.toLowerCase().split(/[,\s]+/).filter(Boolean).includes((user.email||'').toLowerCase());
   player.name=clean(prof.name)||'Friend';player.color=/^#[0-9a-f]{6}$/i.test(prof.color)?prof.color:'#f4a7b9';store.set('xv-me',{n:player.name,c:player.color});
+  $('#editAdv').hidden=!isAdmin;
   await loadCloudState();connect(cloudRoom(user.id));startGifts();walkIn();readResidents();await notesStore.init();ornStore.init();smStore.init();loadAdvent();if(isAdmin)$('#editAdv').hidden=false}
 async function cloudJoin(e,mode){const msg=$('#authMsg'),em=$('#email').value.trim(),pw=$('#pw').value;msg.textContent=mode==='up'?'Creating your account...':'Signing in...';$('#goBtn').disabled=true;
   try{let user;
@@ -2926,29 +2985,41 @@ if(CLOUD){authMode=authUI();$('#goBtn').disabled=true;$('#loading').textContent=
 /* ---------- Tess's edit mode for the Advent House ---------- */
 function resizeImage(file,max=1400){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('Could not read the photo')),'image/jpeg',.86)};im.onerror=()=>rej(new Error('Could not read the photo'));im.src=URL.createObjectURL(file)})}
 async function uploadFile(blob,name){if(!sb)return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});
-  const path=`${Date.now()}-${name.replace(/[^a-z0-9.]+/gi,'-')}`;const {error}=await sb.storage.from('advent').upload(path,blob,{upsert:true,contentType:blob.type});if(error)throw error;return sb.storage.from('advent').getPublicUrl(path).data.publicUrl}
+  const path=`${crypto.randomUUID()}-${name.replace(/[^a-z0-9.]+/gi,'-')}`;const {error}=await sb.storage.from('advent').upload(path,blob,{upsert:false,contentType:blob.type});if(error)throw error;return sb.storage.from('advent').getPublicUrl(path).data.publicUrl}
 function openEditor(day=Math.max(FIRST,Math.min(LAST,openUntil()))){
   const k=KIND(day),C=adv(day),cur=advContent[day]||{};
   mBody.innerHTML=`<p class="ey">Edit the Advent House${sb?'':' · preview, saved on this device'}</p><h2 id="mTitle">Window ${day} · ${DAYS[day].theme}</h2>
 <div class="dayp">${ORDER.map(n=>`<button data-d="${n}" aria-pressed="${n===day}" class="${advContent[n]&&Object.values(advContent[n]).some(Boolean)?'has':''}">${n}</button>`).join('')}</div>
 <p class="ap">This window is a <b>${{globe:'snow globe (photo)',scroll:'scroll (a note)',record:'record (a song)',gift:'present (a surprise)'}[k]}</b>.</p>
 <label for="edWords">${k==='scroll'?'Your note':'Your words'}</label><textarea id="edWords" rows="4" maxlength="600" placeholder="${esc(DAYS[day].hint||DAYS[day].words)}">${esc(cur.words||'')}</textarea>
-${k==='globe'?`<label for="edPhoto">Photo</label><input id="edPhoto" type="file" accept="image/*">${cur.photo?`<img src="${esc(cur.photo)}" alt="" class="edimg">`:''}<label for="edCap">Caption under the photo (optional)</label><input id="edCap" maxlength="120" value="${esc(cur.caption||'')}">`:''}
+<label for="edPhoto">Photo (optional)</label><input id="edPhoto" type="file" accept="image/*">${cur.photo?`<img src="${esc(cur.photo)}" alt="" class="edimg">`:''}<label for="edCap">Caption under the photo (optional)</label><input id="edCap" maxlength="120" value="${esc(cur.caption||'')}">
 ${k==='record'?`<label for="edSong">Song: a Spotify track link, or upload an audio file</label><input id="edSong" placeholder="https://open.spotify.com/track/..." value="${esc(cur.song&&!cur.song.startsWith('data:')?cur.song:'')}"><input id="edAudio" type="file" accept="audio/*">${cur.song?'<p class="ap">A song is set for this day.</p>':''}`:''}
 ${k==='gift'?`<label for="edIn">What is inside the present?</label><textarea id="edIn" rows="2" maxlength="300" placeholder="${esc(DAYS[day].inside||'')}">${esc(cur.inside||'')}</textarea>`:''}
 <p class="ap">Leave a box empty to keep the default text shown in grey.</p><p class="authmsg" id="edMsg" aria-live="polite"></p>
 <div class="btnrow"><button class="pbtn" id="edSave">Save window ${day}</button><button class="pbtn alt" id="edView">Preview it</button></div>`;
   openModal();mBody.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>openEditor(+b.dataset.d));
-  $('#edView').onclick=()=>{closeModal();showItem(day)};
+  $('#edView').onclick=async()=>{
+    const msg=$('#edMsg');
+    try{
+      const draft={...C,words:$('#edWords').value.trim()||DAYS[day].words,caption:$('#edCap').value.trim()};
+      if(k==='gift')draft.inside=$('#edIn').value.trim()||DAYS[day].inside;
+      if(k==='record')draft.song=$('#edSong').value.trim()||C.song;
+      const file=$('#edPhoto').files[0];
+      if(file){const blob=await resizeImage(file);draft.photo=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Could not preview photo'));r.readAsDataURL(blob)})}
+      showItem(day,draft);
+      $('#editOpenDay').textContent='Return to editor';
+      $('#editOpenDay').onclick=closeStage;
+    }catch(err){msg.textContent=err.message}
+  };
   $('#edSave').onclick=async()=>{const msg=$('#edMsg');msg.textContent='Saving...';$('#edSave').disabled=true;
     try{const row={day,words:$('#edWords').value.trim()||null,photo_url:cur.photo||null,caption:cur.caption||null,song_url:cur.song||null,inside:cur.inside||null};
-      if(k==='globe'){const f=$('#edPhoto').files[0];if(f){msg.textContent='Uploading the photo...';row.photo_url=await uploadFile(await resizeImage(f,sb?1400:900),`day${day}.jpg`)}row.caption=$('#edCap').value.trim()||null}
+      {const f=$('#edPhoto').files[0];if(f){msg.textContent='Uploading the photo...';row.photo_url=await uploadFile(await resizeImage(f,sb?1400:900),`day${day}.jpg`)}row.caption=$('#edCap').value.trim()||null}
       if(k==='record'){const f=$('#edAudio').files[0],l=$('#edSong').value.trim();if(f){if(f.size>15e6)throw new Error('That audio file is over 15 MB. Try a shorter or smaller file.');msg.textContent='Uploading the song...';row.song_url=await uploadFile(f,`day${day}-${f.name}`)}else if(l)row.song_url=l}
       if(k==='gift')row.inside=$('#edIn').value.trim()||null;
       if(sb){const {error}=await sb.from('advent_days').upsert(row);if(error)throw error}
       advContent[day]={words:row.words,photo:row.photo_url,caption:row.caption,song:row.song_url,inside:row.inside};if(!sb)store.set('xv-advent-edit',advContent);
-      msg.textContent='Saved!';chime(1568);setTimeout(()=>openEditor(day),600)}
-    catch(err){msg.textContent='Could not save: '+err.message}finally{$('#edSave').disabled=false}}}
+      msg.textContent='Saved!';chime(1568);openEditor(day);$('#edMsg').textContent='Saved!'}
+    catch(err){msg.textContent='Could not save: '+err.message}finally{const button=$('#edSave');if(button)button.disabled=false}}}
 $('#editAdv').onclick=()=>openEditor();
 if(!CLOUD&&location.hash==='#edit')$('#editAdv').hidden=false;
 addEventListener('hashchange',()=>{if(!CLOUD&&location.hash==='#edit')$('#editAdv').hidden=false});
