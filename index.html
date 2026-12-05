@@ -1554,6 +1554,7 @@ $('#skiExit').onclick=()=>{closeModal();endSki()};
 /* ---------------- multiplayer: live presence ---------------- */
 // Prototype: the artifact's room capability carries presence. For the real site, swap connect() and send()
 // for Supabase Realtime presence with the same fields: n name, c colour, x z position, r facing, m moving, e t greeting, a activity.
+let liveStatus=CLOUD?'Connecting to town…':'';
 let room=null,lastSent=0,sentKey='',myEmote=0,myEmoteT=0;const others=new Map();
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),4200)}
 const BADCH=new RegExp('['+String.fromCharCode(0,45,31,127,45,159,0x200b,45,0x200f,0x2028,45,0x202e)+']','g');const clean=s=>String(s??'').replace(BADCH,'').trim().slice(0,16);
@@ -1563,9 +1564,10 @@ async function connect(adapter){
   if(!room)return;
   room.onPeers(ch=>{
     const live=new Set();
-    for(const p of ch.peers){if(p.sameTab)continue;const pr=p.presence||{};const n=clean(pr.n);if(!n||typeof pr.x!=='number')continue;live.add(p.peer);
+    for(const p of ch.peers){if(p.sameTab)continue;const pr=p.presence||{};const n=clean(pr.n);if(!n||!Number.isFinite(pr.x)||!Number.isFinite(pr.z))continue;live.add(p.peer);
       let o=others.get(p.peer);const col=/^#[0-9a-f]{6}$/i.test(pr.c)?pr.c:'#8ab4ff';
       if(!o){o={av:makeAvatar(col,n,false,p.peer),x:pr.x,z:pr.z,ry:pr.r||0,et:pr.t,name:n,a:''};others.set(p.peer,o);if(joined)toast(`${n} walked into town`)}
+      o.account=p.account||p.peer;
       o.tx=Math.max(-260,Math.min(260,pr.x));o.tz=Math.max(-160,Math.min(240,pr.z));o.inShop=o.tz>150;o.tr=+pr.r||0;o.m=!!pr.m;
       const a=ACT[pr.a]?pr.a:'';if(a!==o.a){o.a=a;if(a&&a!=='shop'&&joined)toast(`${n} is ${ACT[a]}`)}o.av.g.visible=a!=='wheel'&&a!=='ski';
       peerBall(o,pr.b);receiveGift(o,pr.g);peerSnowman(o,pr.sm);
@@ -1584,7 +1586,7 @@ function send(force){
 }
 function renderWho(){
   const list=[{n:player.name,c:player.color,me:1,a:mode==='walk'?'':mode},...[...others.values()].map(o=>({n:o.name,c:'#'+o.av.coat.color.getHexString(),a:o.a}))];
-  $('#onlineTxt').textContent=list.length>1?`${list.length} in town`:'Just you';
+  $('#onlineTxt').textContent=liveStatus||(list.length>1?`${list.length} in town`:'Just you');
   const w=$('#who');w.textContent='';for(const p of list){const d=document.createElement('div');d.setAttribute('role','listitem');const i=document.createElement('i');i.style.background=p.c;d.append(i,document.createTextNode(p.n+(p.me?' (you)':'')));if(p.a){const em=document.createElement('em');em.textContent=ACT[p.a];d.append(em)}w.appendChild(d)}
 }
 $('#online').onclick=()=>{const on=$('#who').classList.toggle('on');$('#online').setAttribute('aria-expanded',on)};
@@ -1601,7 +1603,21 @@ const COLS=['#f4a7b9','#bfe5d3','#c6dcf5','#fbe7a1','#d9c8f0','#ffd3c4','#ff8fab
 const sw=$('#sw');COLS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label','Coat colour '+(i+1));b.setAttribute('aria-pressed',i===0);b.onclick=()=>{player.color=c;sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};sw.appendChild(b)});
 {const s=store.get('xv-me',{});if(s.n)$('#name').value=s.n;if(s.c){player.color=s.c;sw.querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',COLS[i]===s.c))}if(store.get('xv-letter',0))mailTag.visible=false}
 $('#goBtn').disabled=false;$('#loading').textContent='';
+const residents=[];
 function walkIn(){
+  if(joined)return;
+  player.x=(Math.random()-.5)*4;
+  player.z=68+Math.random()*2;
+  for(const [name,coat,x,z] of [
+    ['Noel · Town greeter','#70a89b',3.6,66],
+    ['Ivy · Villager','#b19ac8',-2.8,62]
+  ]){
+    const resident=makeAvatar(coat,name,false,null);
+    resident.g.position.set(x,0,z);
+    resident.g.rotation.y=Math.atan2(player.x-x,player.z-z);
+    resident.waveUntil=performance.now()+4000;
+    residents.push(resident);
+  }
   player.av=makeAvatar(player.color,player.name,true,null);player.av.g.position.set(player.x,0,player.z);
   joined=true;zoom=DEFZ;camT.set(player.x,0,player.z);$('#join').remove();['#hud','#actions','#zoom','#keyhint','#joy'].forEach(s=>$(s).classList.remove('hidden'));
   tiltAmt=.9;resize();
@@ -2268,7 +2284,7 @@ ${bag.length?'':'<p>Anything you buy, bake or make can go in here. Tap "Put in b
     if(!ps.length){toast('Walk up close to someone to give them a present');return}
     mBody.innerHTML=`<p class="ey">Give a present</p><h2 id="mTitle">Who is it for?</h2><div class="menu">${ps.map(p=>`<button class="mi" data-p="${esc(p.k)}"><span class="fi" style="background:#${p.o.av.coat.color.getHexString()}"></span><span><b>${esc(p.o.name)}</b><small>Give them your ${esc(FOODS[bag[i].k].name.toLowerCase())}</small></span></button>`).join('')}</div>`;
     mBody.querySelectorAll('[data-p]').forEach(pb=>pb.onclick=()=>{const p=others.get(pb.dataset.p);if(!p)return;const it=bag.splice(i,1)[0];saveBag();
-      if(sb&&me){sendGiftCloud(pb.dataset.p,it)}else{const o=it.o?{...it.o}:null;if(o)delete o.img;myGift={id:Math.random().toString(36).slice(2,10),to:p.name,k:it.k,o,at:Date.now()};send(true)}markTask('give:'+it.k);
+      if(sb&&me){sendGiftCloud(p.account,it)}else{const o=it.o?{...it.o}:null;if(o)delete o.img;myGift={id:Math.random().toString(36).slice(2,10),to:p.name,k:it.k,o,at:Date.now()};send(true)}markTask('give:'+it.k);
       setBubble(player.av,`This is for you, ${p.name}!`);chime(1568);closeModal();toast(`You gave ${p.name} your ${FOODS[it.k].name.toLowerCase()}`)})})}
 function receiveGift(o,g){if(!g||typeof g!=='object'||g.to!==player.name||typeof g.id!=='string'||gotGifts.has(g.id)||!FOODS[g.k])return;if(Date.now()-(+g.at||0)>60000)return;
   gotGifts.add(g.id);store.set('xv-gotg',[...gotGifts].slice(-60));bag.push({k:g.k,o:cleanOpts(g.o),from:o.name,left:FOODS[g.k].bites||0});saveBag();
@@ -2617,11 +2633,54 @@ async function loadCloudState(){const {data}=await sb.from('user_state').select(
   if(data&&data.data){for(const k of SYNC_KEYS)if(data.data[k]!=null)localStorage.setItem(k,JSON.stringify(data.data[k]))}else cloudDirty=true;
   opened=new Set(store.get('xv-opened',[]));bag=store.get('xv-bag',[]);tasksDone=store.get('xv-tasks',{});saveBag();refreshCalFace&&refreshCalFace()}
 // presence over Supabase Realtime, same shape as the preview's room
-function cloudRoom(uid){const ch=sb.channel('town',{config:{presence:{key:uid}}});let cb=null,ready=false,last=null,timer=null,lastAt=0;
-  const emit=()=>{if(!cb)return;const st=ch.presenceState(),peers=[];for(const k in st){const arr=st[k];peers.push({peer:k,presence:arr[arr.length-1],sameTab:k===uid})}cb({peers})};
-  ch.on('presence',{event:'sync'},emit).subscribe(s=>{if(s==='SUBSCRIBED'){ready=true;if(last)ch.track(last)}});
-  const flush=()=>{timer=null;lastAt=performance.now();if(ready&&last)ch.track(last)};
-  return {onPeers(f){cb=f;emit();return Promise.resolve()},presence(s){last=s;if(timer)return Promise.resolve();const wait=Math.max(0,180-(performance.now()-lastAt));timer=setTimeout(flush,wait);return Promise.resolve()}}}
+function cloudRoom(uid){
+  const visit=crypto.randomUUID();
+  const channel=sb.channel('town',{config:{presence:{key:uid}}});
+  let listener=null,ready=false,latest=null,timer=null,sending=false,lastAt=0;
+  function emit(){
+    if(!listener)return;
+    const peers=[];
+    for(const [account,entries] of Object.entries(channel.presenceState())){
+      for(const entry of entries){
+        const id=entry.visit||entry.presence_ref;
+        peers.push({peer:account+'/'+id,account,presence:entry,sameTab:account===uid&&id===visit});
+      }
+    }
+    listener({peers});
+  }
+  function schedule(delay=0){
+    if(ready&&latest&&!sending&&timer===null){
+      timer=setTimeout(flush,Math.max(delay,500-(performance.now()-lastAt)));
+    }
+  }
+  async function flush(){
+    timer=null;
+    if(!ready||!latest)return;
+    sending=true;
+    const state=latest;
+    lastAt=performance.now();
+    let ok=false;
+    try{ok=(await channel.track(state))==='ok'}catch{}
+    sending=false;
+    if(ok&&latest===state)latest=null;
+    if(!ok&&ready)liveStatus='Reconnecting to town…';
+    if(ok&&ready&&liveStatus){liveStatus='';renderWho()}
+    if(!ok)renderWho();
+    schedule(ok?0:2000);
+  }
+  let current=null;
+  channel.on('presence',{event:'sync'},emit).subscribe(status=>{
+    ready=status==='SUBSCRIBED';
+    liveStatus=ready?'':'Reconnecting to town…';
+    if(ready){latest=current;schedule()}
+    else if(listener){listener({peers:[]})}
+    if(joined)renderWho();
+  });
+  return {
+    onPeers(callback){listener=callback;emit()},
+    async presence(state){current={...state,visit};latest=current;schedule()}
+  };
+}
 // presents that arrive even when you are not online
 async function sendGiftCloud(peerKey,it){const o=it.o?{...it.o}:null;if(o)delete o.img;const {error}=await sb.from('gifts').insert({from_id:me.id,from_name:player.name,to_id:peerKey,k:it.k,o});return !error}
 async function claimGifts(rows){for(const r of rows){if(!FOODS[r.k]||r.claimed)continue;bag.push({k:r.k,o:cleanOpts(r.o),from:clean(r.from_name),left:FOODS[r.k].bites||0});saveBag();toast(`${clean(r.from_name)} gave you a ${FOODS[r.k].name.toLowerCase()}! It is in your bag.`);chime(1760);await sb.from('gifts').update({claimed:true}).eq('id',r.id)}}
@@ -2693,6 +2752,7 @@ $('#day').textContent=dayText();setInterval(()=>{$('#day').textContent=dayText()
 const clock=new THREE.Clock();let T=0;const _m=new THREE.Matrix4();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05);T+=dt;const now=performance.now();
+  for(const resident of residents)animateAvatar(resident,dt,false,now);
   updateVendors(dt,now);if(mailArrow.visible){mailArrow.children[0].position.y=Math.sin(T*4)*.3;const rg=mailArrow.getObjectByName('ring');rg.scale.setScalar(1+((T*.8)%1)*.4);rg.material.opacity=.7*(1-(T*.8)%1)}
   if(mode==='wheel'){if(keys.has('ArrowLeft')||keys.has('KeyA'))lookYaw+=dt*1.4;if(keys.has('ArrowRight')||keys.has('KeyD'))lookYaw-=dt*1.4;if(keys.has('ArrowUp')||keys.has('KeyW'))lookPitch=Math.min(.6,lookPitch+dt);if(keys.has('ArrowDown')||keys.has('KeyS'))lookPitch=Math.max(-1,lookPitch-dt)}
   carousel.rotation.y+=dt*.45;horses.forEach((h,i)=>h.position.y=1.3+Math.sin(T*2+i)*.25);
