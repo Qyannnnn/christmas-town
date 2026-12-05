@@ -1145,7 +1145,9 @@ const player={x:SPAWN.x,z:SPAWN.z,ry:PI,vx:0,vz:0,av:null,name:'',color:'#f4a7b9
 let joined=false,path=null;
 function inBuilding(x,z){for(const o of obstacles)if(o.box&&x>o.minx&&x<o.maxx&&z>o.minz&&z<o.maxz)return true;return false}
 function valid(x,z){
-  if(mode==='shop')return shopValid(x,z);
+  return mode==='shop'?shopValid(x,z):townGround(x,z);
+}
+function townGround(x,z){
   const inTown=x>=-76&&x<=76&&z>=-45&&z<=62,entry=Math.abs(x)<=5.5&&z>=61&&z<=71.5;
   if(!inTown&&!entry)return false;
   for(const o of obstacles){if(o.box){if(x>o.minx&&x<o.maxx&&z>o.minz&&z<o.maxz)return false}else if((x-o.x)**2+(z-o.z)**2<o.r*o.r)return false}
@@ -1564,30 +1566,39 @@ async function connect(adapter){
   if(!room)return;
   room.onPeers(ch=>{
     const live=new Set();
-    for(const p of ch.peers){if(p.sameTab)continue;const pr=p.presence||{};const n=clean(pr.n);if(!n||!Number.isFinite(pr.x)||!Number.isFinite(pr.z))continue;live.add(p.peer);
-      let o=others.get(p.peer);const col=/^#[0-9a-f]{6}$/i.test(pr.c)?pr.c:'#8ab4ff';
-      if(!o){o={av:makeAvatar(col,n,false,p.peer),x:pr.x,z:pr.z,ry:pr.r||0,et:pr.t,name:n,a:''};others.set(p.peer,o);if(joined)toast(`${n} walked into town`)}
+    for(const p of ch.peers){if(p.sameTab||(p.account&&p.account===me?.id))continue;const pr=p.presence||{};const n=clean(pr.n);if(!n||!Number.isFinite(pr.x)||!Number.isFinite(pr.z))continue;
+      const key=p.account||p.peer;if(live.has(key))continue;live.add(key);
+      let o=others.get(key);const col=/^#[0-9a-f]{6}$/i.test(pr.c)?pr.c:'#8ab4ff';
+      if(!o){o={av:makeAvatar(col,n,false,key),x:pr.x,z:pr.z,ry:pr.r||0,et:pr.t,name:n,a:''};others.set(key,o);if(joined)toast(`${n} walked into town`)}
       o.account=p.account||p.peer;
       o.tx=Math.max(-260,Math.min(260,pr.x));o.tz=Math.max(-160,Math.min(240,pr.z));o.inShop=o.tz>150;o.tr=+pr.r||0;o.m=!!pr.m;
-      const a=ACT[pr.a]?pr.a:'';if(a!==o.a){o.a=a;if(a&&a!=='shop'&&joined)toast(`${n} is ${ACT[a]}`)}o.av.g.visible=a!=='wheel'&&a!=='ski';
+      const a=ACT[pr.a]?pr.a:'';if(a!==o.a){o.a=a;if(a&&a!=='shop'&&joined)toast(`${n} is ${ACT[a]}`)}o.av.g.visible=true;o.y=Number.isFinite(pr.y)?pr.y:0;
       peerBall(o,pr.b);receiveGift(o,pr.g);peerSnowman(o,pr.sm);
       const hk=FOODS[pr.h]&&FOODS[pr.h].make?pr.h:'';if(hk!==(o.h||'')){o.h=hk;attachItem(o.av,hk||null)}
       const wk=FOODS[pr.w]&&FOODS[pr.w].wear?pr.w:'';if(wk&&wk!==o.w){o.w=wk;wear(o.av,FOODS[wk].wear)}
       if(pr.t!==o.et){o.et=pr.t;const e=pr.e|0;if(e>=0&&e<EMOTES.length)setBubble(o.av,EMOTES[e])}
     }
     for(const [k,o] of others)if(!live.has(k)){scene.remove(o.av.g);others.delete(k);if(joined)toast(`${o.name} left`)}
-    renderWho();
+    showAccountAvatars();renderWho();
   },()=>{});
 }
 function send(force){
   if(!room||!joined)return;const now=performance.now();if(!force&&now-lastSent<90)return;
   const s={n:player.name,c:player.color,x:+player.x.toFixed(2),z:+player.z.toFixed(2),r:+player.ry.toFixed(2),m:player.moving?1:0,e:myEmote,t:myEmoteT,a:mode==='walk'?'':mode,h:held?held.k:'',w:player.wear||''};if(myBall&&Date.now()-myBall[0]<4000)s.b=myBall;if(myGift&&Date.now()-myGift.at<25000)s.g=myGift;if(mySnowman)s.sm=mySnowman;
+  if(mode==='wheel'||(mode==='ski'&&skier)){
+    const point=new THREE.Vector3();
+    (mode==='wheel'?cabins[rideIdx]:skier.g).getWorldPosition(point);
+    s.x=+point.x.toFixed(2);s.y=+point.y.toFixed(2);s.z=+point.z.toFixed(2);
+  }
   const k=JSON.stringify(s);if(k===sentKey&&!force)return;sentKey=k;lastSent=now;room.presence(s).catch(()=>{});
 }
 function renderWho(){
   const list=[{n:player.name,c:player.color,me:1,a:mode==='walk'?'':mode},...[...others.values()].map(o=>({n:o.name,c:'#'+o.av.coat.color.getHexString(),a:o.a}))];
-  $('#onlineTxt').textContent=liveStatus||(list.length>1?`${list.length} in town`:'Just you');
+  $('#onlineTxt').textContent=liveStatus||list.length+' online';
   const w=$('#who');w.textContent='';for(const p of list){const d=document.createElement('div');d.setAttribute('role','listitem');const i=document.createElement('i');i.style.background=p.c;d.append(i,document.createTextNode(p.n+(p.me?' (you)':'')));if(p.a){const em=document.createElement('em');em.textContent=ACT[p.a];d.append(em)}w.appendChild(d)}
+  if(directoryError){const note=document.createElement('p');note.textContent=directoryError;w.append(note)}
+  if(me){const button=document.createElement('button');button.type='button';button.textContent='Sign out';button.onclick=async()=>{await sb.auth.signOut();location.reload()};w.append(button)}
+
 }
 $('#online').onclick=()=>{const on=$('#who').classList.toggle('on');$('#online').setAttribute('aria-expanded',on)};
 $('#sayBtn').onclick=()=>{$('#go').classList.remove('on');const on=$('#say').classList.toggle('on');$('#sayBtn').setAttribute('aria-expanded',on)};
@@ -1603,21 +1614,65 @@ const COLS=['#f4a7b9','#bfe5d3','#c6dcf5','#fbe7a1','#d9c8f0','#ffd3c4','#ff8fab
 const sw=$('#sw');COLS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label','Coat colour '+(i+1));b.setAttribute('aria-pressed',i===0);b.onclick=()=>{player.color=c;sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};sw.appendChild(b)});
 {const s=store.get('xv-me',{});if(s.n)$('#name').value=s.n;if(s.c){player.color=s.c;sw.querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',COLS[i]===s.c))}if(store.get('xv-letter',0))mailTag.visible=false}
 $('#goBtn').disabled=false;$('#loading').textContent='';
-const residents=[];
+const accountAvatars=new Map(),homeSpots=[];
+let directoryError='',readingProfiles=false;
+function homeSpot(index){
+  if(!homeSpots.length){
+    for(let z=65;z>=-44;z-=3){
+      const width=z>=61?4:74;
+      for(let dx=2;dx<=width;dx+=4)for(const x of [-dx,dx]){
+        if(townGround(x,z))homeSpots.push({x,z});
+      }
+    }
+  }
+  return homeSpots[index%homeSpots.length]||SPAWN;
+}
+function showAccountAvatars(){
+  const online=new Set([...others.values()].map(o=>o.account));
+  for(const [id,resident] of accountAvatars)resident.g.visible=!online.has(id);
+}
+async function readResidents(){
+  if(!joined||!me||readingProfiles)return;
+  readingProfiles=true;
+  try{
+    const rows=[];
+    for(let start=0;;start+=200){
+      let page=await sb.rpc('town_avatar_directory').order('id').range(start,start+199);
+      if(page.error&&['PGRST202','42883'].includes(page.error.code)){
+        page=await sb.from('profiles').select('id,name,color').order('id').range(start,start+199);
+      }
+      if(page.error)throw page.error;
+      rows.push(...page.data);
+      if(page.data.length<200)break;
+    }
+    const present=new Set();
+    let slot=0;
+    for(const row of rows){
+      const pos=homeSpot(slot++);
+      if(row.id===me.id)continue;
+      present.add(row.id);
+      let av=accountAvatars.get(row.id);
+      if(!av){
+        const coat=/^#[0-9a-f]{6}$/i.test(row.color)?row.color:'#f4a7b9';
+        av=makeAvatar(coat,(clean(row.name)||'Friend')+' · Resident',false,null);
+        accountAvatars.set(row.id,av);
+      }
+      av.g.position.set(pos.x,0,pos.z);
+      av.g.rotation.y=Math.atan2(-pos.x,4);
+    }
+    for(const [id,av] of accountAvatars)if(!present.has(id)){
+      scene.remove(av.g);accountAvatars.delete(id);
+    }
+    showAccountAvatars();directoryError='';
+  }catch(error){directoryError='Could not load resident avatars: '+(error.message||'connection failed')}
+  finally{readingProfiles=false;renderWho()}
+}
+setInterval(()=>{if(!document.hidden)readResidents()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)readResidents()});
 function walkIn(){
   if(joined)return;
   player.x=(Math.random()-.5)*4;
   player.z=68+Math.random()*2;
-  for(const [name,coat,x,z] of [
-    ['Noel · Town greeter','#70a89b',3.6,66],
-    ['Ivy · Villager','#b19ac8',-2.8,62]
-  ]){
-    const resident=makeAvatar(coat,name,false,null);
-    resident.g.position.set(x,0,z);
-    resident.g.rotation.y=Math.atan2(player.x-x,player.z-z);
-    resident.waveUntil=performance.now()+4000;
-    residents.push(resident);
-  }
   player.av=makeAvatar(player.color,player.name,true,null);player.av.g.position.set(player.x,0,player.z);
   joined=true;zoom=DEFZ;camT.set(player.x,0,player.z);$('#join').remove();['#hud','#actions','#zoom','#keyhint','#joy'].forEach(s=>$(s).classList.remove('hidden'));
   tiltAmt=.9;resize();
@@ -2716,7 +2771,7 @@ function authUI(){const f=$('#joinForm');
   return ()=>m}
 async function enterTown(user,prof){me=user;isAdmin=CONFIG.adminEmail.toLowerCase().split(/[,\s]+/).filter(Boolean).includes((user.email||'').toLowerCase());
   player.name=clean(prof.name)||'Friend';player.color=/^#[0-9a-f]{6}$/i.test(prof.color)?prof.color:'#f4a7b9';store.set('xv-me',{n:player.name,c:player.color});
-  await loadCloudState();connect(cloudRoom(user.id));startGifts();walkIn();await notesStore.init();ornStore.init();smStore.init();loadAdvent();if(isAdmin)$('#editAdv').hidden=false}
+  await loadCloudState();connect(cloudRoom(user.id));startGifts();walkIn();readResidents();await notesStore.init();ornStore.init();smStore.init();loadAdvent();if(isAdmin)$('#editAdv').hidden=false}
 async function cloudJoin(e,mode){const msg=$('#authMsg'),em=$('#email').value.trim(),pw=$('#pw').value;msg.textContent=mode==='up'?'Creating your account...':'Signing in...';$('#goBtn').disabled=true;
   try{let user;
     if(mode==='up'){const n=clean($('#name').value);if(!n){msg.textContent='Please type your name.';return}const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n,color:player.color}}});if(error)throw error;
@@ -2731,9 +2786,8 @@ let authMode=null;
 if(CLOUD){authMode=authUI();$('#goBtn').disabled=true;$('#loading').textContent='Connecting...';
   sbReady.then(async c=>{if(!c){$('#loading').textContent='Could not reach the town server. Check your internet and refresh.';return}$('#goBtn').disabled=false;$('#loading').textContent='';
     const {data}=await sb.auth.getSession();if(data.session){const u=data.session.user;const {data:prof}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
-      if(prof){const f=$('#joinForm');f.querySelector('#auth').innerHTML=`<p style="font-size:18px">Welcome back, <b>${esc(prof.name)}</b>!</p><button type="button" class="linkb" id="signOut">Not you? Sign out</button>`;
-        f.querySelectorAll('[for=name],#name,#swl,#sw').forEach(e=>e.style.display='none');$('#goBtn').textContent='Walk in';$('#signOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
-        $('#goBtn').onclick=e=>{e.preventDefault();enterTown(u,prof)}}}})}
+      if(prof)await enterTown(u,prof);
+    }})}
 
 /* ---------- Tess's edit mode for the Advent House ---------- */
 function resizeImage(file,max=1400){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('Could not read the photo')),'image/jpeg',.86)};im.onerror=()=>rej(new Error('Could not read the photo'));im.src=URL.createObjectURL(file)})}
@@ -2770,7 +2824,7 @@ $('#day').textContent=dayText();setInterval(()=>{$('#day').textContent=dayText()
 const clock=new THREE.Clock();let T=0;const _m=new THREE.Matrix4();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05);T+=dt;const now=performance.now();
-  for(const resident of residents)animateAvatar(resident,dt,false,now);
+  for(const resident of accountAvatars.values())if(resident.g.visible)animateAvatar(resident,dt,false,now);
   updateVendors(dt,now);if(mailArrow.visible){mailArrow.children[0].position.y=Math.sin(T*4)*.3;const rg=mailArrow.getObjectByName('ring');rg.scale.setScalar(1+((T*.8)%1)*.4);rg.material.opacity=.7*(1-(T*.8)%1)}
   if(mode==='wheel'){if(keys.has('ArrowLeft')||keys.has('KeyA'))lookYaw+=dt*1.4;if(keys.has('ArrowRight')||keys.has('KeyD'))lookYaw-=dt*1.4;if(keys.has('ArrowUp')||keys.has('KeyW'))lookPitch=Math.min(.6,lookPitch+dt);if(keys.has('ArrowDown')||keys.has('KeyS'))lookPitch=Math.max(-1,lookPitch-dt)}
   carousel.rotation.y+=dt*.45;horses.forEach((h,i)=>h.position.y=1.3+Math.sin(T*2+i)*.25);
@@ -2790,7 +2844,7 @@ renderer.setAnimationLoop(()=>{
     updateBuild(dt);
     updatePrompt();send(false);
   }
-  for(const o of others.values()){const k=Math.min(1,dt*10);if(Math.hypot(o.tx-o.x,o.tz-o.z)>30){o.x=o.tx;o.z=o.tz}o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;let d=o.tr-o.ry;d=Math.atan2(Math.sin(d),Math.cos(d));o.ry+=d*k;o.av.g.position.set(o.x,0,o.z);o.av.g.rotation.y=o.ry;animateAvatar(o.av,dt,o.m,now)}
+  for(const o of others.values()){const k=Math.min(1,dt*10);if(Math.hypot(o.tx-o.x,o.tz-o.z)>30){o.x=o.tx;o.z=o.tz}o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;let d=o.tr-o.ry;d=Math.atan2(Math.sin(d),Math.cos(d));o.ry+=d*k;o.av.g.position.set(o.x,o.y||0,o.z);o.av.g.rotation.y=o.ry;animateAvatar(o.av,dt,o.m,now)}
   updateBalls(dt);updateTrain(dt);updateDeer(dt);updateRolling(dt);updateCamera(dt,T);composer.render();
 });
 </script>
