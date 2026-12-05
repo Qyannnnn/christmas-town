@@ -533,6 +533,13 @@ const cob=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#dcaab8';g.fillRect(0,0,w,h);
 cob.wrapS=cob.wrapT=THREE.RepeatWrapping;cob.anisotropy=renderer.capabilities.getMaxAnisotropy();
 const WALK=[];
 function paved(w,d,x,z,walk=true){if(walk)WALK.push([x-w/2,x+w/2,z-d/2,z+d/2]);const t=cob.clone();t.needsUpdate=true;t.repeat.set(w/4,d/4);const m=mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:t,roughness:.95}),x,.012,z);m.rotation.x=-PI/2;return m}
+const SKI={x:28,zb:-50,zt:-440,H:112,half:10};
+function trailX(z){
+  const d=z-SKI.zt;
+  return SKI.x+14*Math.sin(d/30)*Math.min(1,Math.max(0,(d-12)/32));
+}
+const slopeY=z=>z>=SKI.zb?0:Math.min(SKI.H,(SKI.zb-z)/(SKI.zb-SKI.zt)*SKI.H);
+const liftCenterX=SKI.x+33;
 {
   const g=mesh(new THREE.PlaneGeometry(700,700),M(0xfdf3f7),0,0,-60);g.rotation.x=-PI/2;
   paved(34,34,0,0);           // town square
@@ -543,7 +550,14 @@ function paved(w,d,x,z,walk=true){if(walk)WALK.push([x-w/2,x+w/2,z-d/2,z+d/2]);c
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
   
   moonBall=new THREE.Mesh(new THREE.SphereGeometry(11,24,16),new THREE.MeshBasicMaterial({color:0xfffaf5,fog:false}));moonBall.position.set(-180,150,-260);scene.add(moonBall);
-  for(let i=0;i<12;i++){const a=i/12*PI*2+.2;if(Math.cos(a-YAW)>.5)continue;const r=230+rnd()*50,h=70+rnd()*70;const m=new THREE.Mesh(new THREE.ConeGeometry(55+rnd()*35,h,6),M(0xf7e3ea,{flatShading:true}));m.position.set(Math.cos(a)*r,h/2-2,Math.sin(a)*r);scene.add(m)}
+  for(let i=0;i<12;i++){const a=i/12*PI*2+.2;if(Math.cos(a-YAW)>.5)continue;const r=230+rnd()*50,h=70+rnd()*70;const m=new THREE.Mesh(new THREE.ConeGeometry(55+rnd()*35,h,6),M(0xf7e3ea,{flatShading:true}));m.position.set(Math.cos(a)*r,h/2-2,Math.sin(a)*r);// Keep the entire mountain footprint clear of the course, lift and camera.
+    const radius=m.geometry.parameters.radius;
+    const west=SKI.x-14-SKI.half-15,east=liftCenterX+15;
+    if(m.position.z+radius>SKI.zt-16&&m.position.z-radius<SKI.zb+18&&
+       m.position.x+radius>west&&m.position.x-radius<east){
+      m.position.x=m.position.x<SKI.x?west-radius:east+radius;
+    }
+    scene.add(m)}
 }
 
 /* ---------------- buildings ---------------- */
@@ -834,13 +848,14 @@ const MAILPOS=new THREE.Vector3(7,0,66);
 const mailTag=bubbleSprite('A letter for you',{bg:'#f29bb4',fg:'#1a1630',h:.55});mailTag.position.set(MAILPOS.x,3,MAILPOS.z);scene.add(mailTag);
 
 /* ---------------- ski hill ---------------- */
-const SKI={x:28,zb:-50,zt:-440,H:112,half:10};
-function trailX(z){
-  const d=z-SKI.zt;
-  return SKI.x+14*Math.sin(d/30)*Math.min(1,Math.max(0,(d-12)/32));
+function hillY(x,z){
+  const base=slopeY(z),edge=Math.abs(x-trailX(z))-SKI.half;
+  if(base===0||edge<=0)return base;
+  const bank=Math.min(14,edge*.35)+Math.sin(x*.21)*Math.cos(z*.17)*.6*Math.min(1,base/6);
+  // Grade the snow beneath both cables and the orbit of the outside camera.
+  const blend=Math.max(0,Math.min(1,(Math.abs(x-liftCenterX)-12)/8));
+  return base+bank*blend*blend*(3-2*blend);
 }
-const slopeY=z=>z>=SKI.zb?0:Math.min(SKI.H,(SKI.zb-z)/(SKI.zb-SKI.zt)*SKI.H);
-const hillY=(x,z)=>{const s=slopeY(z);const off=Math.abs(x-trailX(z))-SKI.half;return s+(off>0?Math.min(14,off*.35)*(s>0?1:0):0)+(s>0?Math.sin(x*.21)*Math.cos(z*.17)*.6*Math.min(1,s/6)*(Math.abs(x-trailX(z))>SKI.half?1:0):0)};
 const skiTrees=[],gifts=[];
 {
   const hg=new THREE.PlaneGeometry(280,SKI.zb-SKI.zt+30,90,150);hg.rotateX(-PI/2);hg.translate(SKI.x-10,0,(SKI.zb+SKI.zt)/2-2);
@@ -853,7 +868,7 @@ const skiTrees=[],gifts=[];
     const x=trailX(z)+[0,3.5,-3.5,1,-2][i%5];
     skiTrees.push({x,z,y:slopeY(z)});
   }
-  const lift=[];for(let i=0;i<7;i++){const t=i/6,z=SKI.zb+4+(SKI.zt+6-SKI.zb-4)*t,x=SKI.x+33;lift.push([x,slopeY(z),z]);mesh(rbox(.6,7,.6,.1),M(0xffffff),x,slopeY(z)+3.5,z);mesh(box(3,.3,.3),M(0xffffff),x,slopeY(z)+7,z)}
+  const lift=[];for(let i=0;i<7;i++){const t=i/6,z=SKI.zb+4+(SKI.zt+6-SKI.zb-4)*t,x=liftCenterX;lift.push([x,slopeY(z),z]);mesh(rbox(.6,7,.6,.1),M(0xffffff),x,slopeY(z)+3.5,z);mesh(box(3,.3,.3),M(0xffffff),x,slopeY(z)+7,z)}
   // ski hut at the bottom
   const hut=building({w:8,d:6,h:4.5,col:0xd9c8f0,sign:'Ski Hut',roof:'gable',awn:'blue'});hut.g.position.set(SKI.x,0,SKI.zb+12);hut.g.updateMatrixWorld(true);
   lightsAlong(hut.g,-4,4,4.3,3.2,10,.25);bake(hut.g);
@@ -862,7 +877,7 @@ const skiTrees=[],gifts=[];
 }
 let myChair=null;
 const GONDS=[];
-const liftA=new THREE.Vector3(SKI.x+33,7,SKI.zb+4),liftB=new THREE.Vector3(SKI.x+33,slopeY(SKI.zt+6)+7,SKI.zt+6);
+const liftA=new THREE.Vector3(liftCenterX,7,SKI.zb+4),liftB=new THREE.Vector3(liftCenterX,slopeY(SKI.zt+6)+7,SKI.zt+6);
 const LIFT_OFF=1.3;{for(const sx of[-1,1]){const a=liftA.clone(),b=liftB.clone();a.x+=sx*LIFT_OFF;b.x+=sx*LIFT_OFF;const c=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a,b),1,.05,6),M(0x6a5a64,{metalness:.5,roughness:.4}));scene.add(c)}
   for(const e of[liftA,liftB]){const bw=new THREE.Mesh(new THREE.TorusGeometry(LIFT_OFF,.12,8,28),M(0xd8d8e2,{metalness:.6,roughness:.35}));bw.rotation.x=PI/2;bw.position.copy(e);scene.add(bw);const post=new THREE.Mesh(rbox(.5,e.y,.5,.1),M(0xffffff));post.position.set(e.x,e.y/2-(e===liftB?0:0),e.z);post.position.y=(e.y+(e===liftB?slopeY(SKI.zt+6):0))/2;post.scale.y=(e.y-(e===liftB?slopeY(SKI.zt+6):0))/e.y;scene.add(post)}}
 /* ---------------- Snowball Park: fenced snowy field, pink presents, frosted trees, snow forts ---------------- */
@@ -907,7 +922,7 @@ const nearTrack=(x,z)=>{const X=84,Z0=-47,Z1=80;return (Math.abs(Math.abs(x)-X)<
 {
   const P=[];
   for(let i=0;i<480;i++){const x=(rnd()*2-1)*118,z=Math.max(-150,-36+(rnd()*2-1)*125);
-    const inTown=x>-80&&x<80&&z>-46&&z<77;const onRun=Math.abs(x-SKI.x)<SKI.half+9&&z<SKI.zb+18;const front=z>70&&Math.abs(x)<16;const wheelA=Math.hypot(x+46,z+30)<14;
+    const inTown=x>-80&&x<80&&z>-46&&z<77;const onRun=(Math.abs(x-trailX(z))<SKI.half+9||Math.abs(x-liftCenterX)<10)&&z<SKI.zb+18;const front=z>70&&Math.abs(x)<16;const wheelA=Math.hypot(x+46,z+30)<14;
     if(inTown||onRun||front||wheelA||nearTrack(x,z))continue;P.push([x,z,2.3+rnd()*3.2,hillY(x,z)])}
   for(const t of skiTrees)P.push([t.x,t.z,2.2+rnd(),t.y]);
   const g1=new THREE.ConeGeometry(1,1.4,8),g2=new THREE.ConeGeometry(.42,.6,8);
@@ -1607,23 +1622,23 @@ async function loadSkiBoard(el){
   if(!el)return;
   if(!sb||!me){el.textContent='Sign in to see the town leaderboard.';return}
   try{
-    const {data,error}=await sb.rpc('town_ski_board');
+    const {data,error}=await sb.rpc('town_ski_standings');
     if(error)throw error;
     if(!data.length){el.textContent='No finishers yet. Be the first!';return}
     const table=document.createElement('table');
     table.style.cssText='width:100%;text-align:left;font-variant-numeric:tabular-nums';
-    table.innerHTML='<thead><tr><th>Rank</th><th>Skier</th><th>Best time</th><th>Gifts</th></tr></thead>';
+    table.innerHTML='<thead><tr><th>Rank</th><th>Skier</th><th>Wins</th><th>Best time</th><th>Gifts</th></tr></thead>';
     const body=table.createTBody();
     for(const row of data){
       const tr=body.insertRow();
-      for(const v of ['#'+row.place,row.skier+(row.mine?' (you)':''),timeLabel(row.time_ms),row.presents])tr.insertCell().textContent=v;
+      for(const v of ['#'+row.place,row.skier+(row.mine?' (you)':''),row.wins,timeLabel(row.time_ms),row.presents])tr.insertCell().textContent=v;
       if(row.mine)tr.style.fontWeight='bold';
     }
     el.replaceChildren(table);
   }catch(error){el.textContent='Leaderboard unavailable: '+error.message}
 }
 function openSkiHut(){
-  mBody.innerHTML='<p class="ey">Ski hut</p><h2 id="mTitle">Christmas slalom</h2><p>Use ← and →, A and D, or the on-screen arrows to steer. Stay between the flags and dodge the trees. A fall ends your run.</p><button class="pbtn" id="startSlalom">Ride the lift</button><h3>Town leaderboard</h3><p>Fastest finish wins. Gifts break a time tie.</p><div id="skiBoard">Loading times…</div>';
+  mBody.innerHTML='<p class="ey">Ski hut</p><h2 id="mTitle">Christmas slalom</h2><p>Use ← and →, A and D, or the on-screen arrows to steer. Stay between the flags and dodge the trees. A fall ends your run.</p><button class="pbtn" id="startSlalom">Ride the lift</button><h3>Town leaderboard</h3><p>Each finish earns one win. Most wins ranks first, then fastest time, then gifts.</p><div id="skiBoard">Loading times…</div>';
   openModal();loadSkiBoard($('#skiBoard'));
   $('#startSlalom').onclick=()=>{closeModal();startSki()};
 }
@@ -1632,15 +1647,16 @@ function finishSki(loss=''){
   if(!loss&&run.got>=10)markTask('ski10');
   mBody.innerHTML='<p class="ey">Christmas slalom</p><h2 id="mTitle">'+(loss?'Run ended':'Finish!')+'</h2><p>'+(loss?loss+' This run does not count.':timeLabel(ms)+' · '+run.got+' presents')+'</p><div class="btnrow"><button class="pbtn" id="skiAgain">Race again</button><button class="pbtn alt" id="skiHome">Back to town</button></div><p id="skiSave" aria-live="polite"></p><h3>Town leaderboard</h3><div id="skiBoard">Loading times…</div>';
   openModal();
+  const runId=crypto.randomUUID();
   const board=$('#skiBoard'),status=$('#skiSave');
   async function save(){
     status.textContent='Saving your finish…';
     try{
-      const {error}=await sb.rpc('town_ski_finish',{elapsed_ms:ms,gifts_found:run.got});
+      const {data,error}=await sb.rpc('town_ski_record_win',{run_key:runId,elapsed_ms:ms,gifts_found:run.got});
       if(error)throw error;
-      status.textContent='Finish recorded. Your best run counts.';
+      const result=data[0];status.textContent='Finish recorded! You have '+result.wins+' win'+(Number(result.wins)===1?'':'s')+' and rank #'+result.place+'.';
     }catch(error){
-      status.textContent='Could not save this finish. ';
+      status.textContent='Could not save this finish: '+error.message+' ';
       const retry=document.createElement('button');retry.textContent='Retry save';retry.onclick=save;status.append(retry);
     }
     await loadSkiBoard(board);
@@ -1653,7 +1669,7 @@ function skiCamera(dt){
   if(!ski)return;
   if(ski.state==='lift'){const c=myChair.position;
     if(liftView==='eyes'){const eye=skier.g.localToWorld(new THREE.Vector3(0,2.05,.2));camera.position.copy(eye);const a=lookYaw+PI,lp=lookPitch-.2;camera.lookAt(eye.x-Math.sin(a)*Math.cos(lp)*10,eye.y+Math.sin(lp)*10,eye.z-Math.cos(a)*Math.cos(lp)*10)}
-    else{const piv=new THREE.Vector3(c.x,c.y-2.1,c.z);const a=lookYaw,want=new THREE.Vector3(piv.x+Math.sin(a)*6.5,piv.y+2.6-lookPitch*3,piv.z+Math.cos(a)*6.5);want.y=Math.max(want.y,groundAt(want.x,want.z)+1.5);camera.position.lerp(want,Math.min(1,dt*6));camera.lookAt(piv)}
+    else{const piv=new THREE.Vector3(c.x,c.y-2.1,c.z);const a=lookYaw,want=new THREE.Vector3(piv.x+Math.sin(a)*6.5,piv.y+2.6-lookPitch*3,piv.z+Math.cos(a)*6.5);want.y=Math.max(want.y,groundAt(want.x,want.z)+1.5);if(!ski.cameraBoarded){camera.position.copy(want);ski.cameraBoarded=true}else camera.position.lerp(want,Math.min(1,dt*6));camera.position.y=Math.max(camera.position.y,groundAt(camera.position.x,camera.position.z)+1.5);camera.lookAt(piv)}
     moon.position.set(c.x-25,c.y+50,c.z-10);moon.target.position.copy(c);return}const y=slopeY(ski.z);const want=new THREE.Vector3(ski.x-Math.sin(ski.th)*3,slopeY(ski.z-9)+5.5,ski.z-9);
   camera.position.lerp(want,Math.min(1,dt*6));camera.lookAt(ski.x+Math.sin(ski.th)*2,y+.5,ski.z+6);
   moon.position.set(ski.x-25,y+50,ski.z-10);moon.target.position.set(ski.x,y,ski.z);
