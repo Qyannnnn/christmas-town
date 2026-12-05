@@ -89,7 +89,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div style="position:relative"><button class="big" id="sayBtn" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="lbl">Say hi</span></button>
     <div id="say"><button data-e="0">Wave</button><button data-e="1">Hi!</button><button data-e="2">Merry Christmas!</button><button data-e="3">Come here!</button><button data-e="4">Happy 2027!</button></div></div>
   <div style="position:relative"><button class="big" id="snowBtn" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg><span class="lbl">Snow</span></button>
-    <div id="snowMenu"><button id="sbThrow">Throw a snowball <kbd>G</kbd></button><button id="sbBuild">Build a snowman <kbd>R</kbd></button></div></div>
+    <div id="snowMenu"><button id="sbThrow">Throw a snowball <kbd>G</kbd></button><button id="sbBuild">Build a snowman <kbd>R</kbd></button><button id="sbRemove">Remove my snowman</button></div></div>
   <button class="big" id="bagBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="lbl">Bag</span><i id="bagCount" hidden></i></button>
 </div>
 <button class="hud hidden" id="taskCard" aria-label="Today's task"><span id="taskTick" aria-hidden="true"></span><span class="tc"><small id="taskDay"></small><b id="taskTxt"></b></span></button>
@@ -1488,6 +1488,64 @@ $('#rideExit').onclick=endRide;
 /* ---------------- ski run ---------------- */
 let ski=null,skier=null;const skiBest=store.get('xv-ski',null);let best=skiBest;
 const giftMat=[M(0xf4a7b9),M(0xb8cdf0),M(0xfbe7a1),M(0x9ed6bd)];
+// Nearby boarders share one cabin. Seat order is identical on every screen.
+const guestCabins=new Map(), spareCabins=[];
+function liftGroups(riders){
+  const sorted=riders.sort((a,b)=>a.progress-b.progress||a.id.localeCompare(b.id));
+  const groups=[];
+  for(const rider of sorted){
+    let group=groups[groups.length-1];
+    if(!group||group.length===4||rider.progress-group[0].progress>.08){
+      group=[];groups.push(group);
+    }
+    group.push(rider);
+  }
+  return groups.map(group=>group.sort((a,b)=>a.id.localeCompare(b.id)));
+}
+function seat(index,count){
+  return {x:count===1?0:(index%2===0?-.43:.43),z:index<2?-.4:.4};
+}
+function updateLiftRiders(now){
+  const riding=mode==='ski'&&ski?.state==='lift';
+  const riders=[];
+  if(riding)riders.push({id:me?.id||'local',local:true,progress:ski.lt});
+  for(const [id,peer] of others)if(peer.lift!=null){
+    const progress=Math.min(1,peer.lift+Math.min(400,now-peer.liftAt)/22000);
+    riders.push({id,peer,progress});
+  }
+  const used=new Set(),occupied=[];
+  for(const group of liftGroups(riders)){
+    const own=group.find(r=>r.local),key=group[0].id;
+    const progress=own?own.progress:group[0].progress;
+    occupied.push(progress);
+    let cabin=myChair;
+    if(!own){
+      used.add(key);cabin=guestCabins.get(key);
+      if(!cabin){
+        cabin=spareCabins.pop()||gondola(0xf06f8f);
+        scene.add(cabin);guestCabins.set(key,cabin);
+      }
+      cabin.position.lerpVectors(liftA,liftB,progress);cabin.position.x-=LIFT_OFF;
+    }
+    group.forEach((r,i)=>{
+      const spot=seat(i,group.length);
+      if(r.local){skier.g.position.set(spot.x,-2.58,spot.z);return}
+      const g=r.peer.av.g;
+      g.scale.setScalar(.5);
+      g.position.set(cabin.position.x+spot.x,cabin.position.y-2.58,cabin.position.z+spot.z);
+      g.rotation.y=0;
+    });
+  }
+  for(const [key,cabin] of guestCabins)if(!used.has(key)){
+    scene.remove(cabin);spareCabins.push(cabin);guestCabins.delete(key);
+  }
+  for(const cabin of GONDS)if(cabin.userData.up&&occupied.some(t=>Math.abs(t-cabin.userData.progress)<.055))cabin.visible=false;
+}
+function skiStartX(){
+  const ids=[...others.keys(),me?.id||'local'].sort();
+  const lane=ids.indexOf(me?.id||'local')%5;
+  return SKI.x+[0,-1.7,1.7,-3.4,3.4][lane];
+}
 function startSki(){
   mode='ski';player.av.g.visible=false;camera.fov=58;camera.updateProjectionMatrix();hts.enabled=vts.enabled=false;
   ['#actions','#zoom','#keyhint','#joy','#prompt','#hud'].forEach(s=>$(s).classList.add('hidden'));$('#skiHud').classList.remove('hidden');document.body.classList.add('skimode');near=null;
@@ -1497,12 +1555,12 @@ function startSki(){
   skier.g.visible=true;
   for(const g of gifts)scene.remove(g.m);gifts.length=0;
   for(let i=0;i<14;i++){const z=SKI.zt+16+i*(SKI.zb-SKI.zt-26)/14,x=SKI.x+(rnd()*2-1)*(SKI.half-3);const m=new THREE.Mesh(rbox(.8,.7,.8,.1),giftMat[i%4]);m.position.set(x,slopeY(z)+.5,z);m.castShadow=true;scene.add(m);gifts.push({m,x,z,got:false})}
-  ski={x:SKI.x,z:SKI.zt+4,th:0,v:0,t:0,got:0,state:'lift',lt:0,cd:3,crash:0};lookYaw=0;lookPitch=0;
+  ski={x:skiStartX(),z:SKI.zt+4,th:0,v:0,t:0,got:0,state:'lift',lt:0,cd:3,crash:0};lookYaw=0;lookPitch=0;
   if(!startSki.again){myChair.visible=true;$('#liftSkip').hidden=false;$('#liftView').hidden=false;liftView='outside';$('#liftView').textContent='View: '+LV.outside;$('#skiStats').textContent='Riding the chairlift up';setBubble(skier,'Wheee, up we go!')}else liftDone(true);startSki.again=false;send(true);
 }
 let steer=0;
 for(const [id,v] of[['#sl',-1],['#sr',1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();steer=v});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(steer===v)steer=0}))}
-function liftDone(quick){const s=ski;if(!s||s.state!=='lift')return;$('#liftSkip').hidden=true;$('#liftView').hidden=true;const fd=$('#fade');const go=()=>{myChair.visible=false;scene.add(skier.g);skier.g.scale.setScalar(1);skier.g.visible=true;s.state='count';s.cd=3;skier.inner.rotation.set(0,0,0);skier.g.rotation.y=0;$('#count').classList.remove('hidden');$('#count').textContent='3';$('#skiStats').textContent='0 presents · 0.0s'};
+function liftDone(quick){const s=ski;if(!s||s.state!=='lift'||s.finishing)return;s.finishing=true;$('#liftSkip').hidden=true;$('#liftView').hidden=true;const fd=$('#fade');const go=()=>{if(ski!==s){fd.classList.remove('on');return}myChair.visible=false;scene.add(skier.g);skier.g.scale.setScalar(1);skier.g.visible=true;s.state='count';s.cd=3;skier.inner.rotation.set(0,0,0);skier.g.rotation.y=0;$('#count').classList.remove('hidden');$('#count').textContent='3';$('#skiStats').textContent='0 presents · 0.0s'};
   if(quick){go();return}fd.classList.add('on');setTimeout(()=>{go();fd.classList.remove('on')},450)}
 $('#liftSkip').onclick=()=>liftDone();
 $('#liftView').onclick=()=>{liftView=liftView==='outside'?'eyes':'outside';$('#liftView').textContent='View: '+LV[liftView]};
@@ -1573,7 +1631,10 @@ async function connect(adapter){
       o.account=p.account||p.peer;
       o.tx=Math.max(-260,Math.min(260,pr.x));o.tz=Math.max(-160,Math.min(240,pr.z));o.inShop=o.tz>150;o.tr=+pr.r||0;o.m=!!pr.m;
       const a=ACT[pr.a]?pr.a:'';if(a!==o.a){o.a=a;if(a&&a!=='shop'&&joined)toast(`${n} is ${ACT[a]}`)}o.av.g.visible=true;o.y=Number.isFinite(pr.y)?pr.y:0;
-      peerBall(o,pr.b);receiveGift(o,pr.g);peerSnowman(o,pr.sm);
+      const lift=a==='ski'&&Number.isFinite(pr.lift)?Math.max(0,Math.min(1,pr.lift)):null;
+      if(lift!==o.lift){o.lift=lift;o.liftAt=performance.now()}
+      if(lift==null)o.av.g.scale.setScalar(1);
+      peerBall(o,pr.b);receiveGift(o,pr.g);if(!CLOUD){peerSnowman(o,pr.sm);if(snowmen.some(s=>s.id===pr.rm&&s.peer===o.account))removeSnowmanMesh(pr.rm)}
       const hk=FOODS[pr.h]&&FOODS[pr.h].make?pr.h:'';if(hk!==(o.h||'')){o.h=hk;attachItem(o.av,hk||null)}
       const wk=FOODS[pr.w]&&FOODS[pr.w].wear?pr.w:'';if(wk&&wk!==o.w){o.w=wk;wear(o.av,FOODS[wk].wear)}
       if(pr.t!==o.et){o.et=pr.t;const e=pr.e|0;if(e>=0&&e<EMOTES.length)setBubble(o.av,EMOTES[e])}
@@ -1584,12 +1645,13 @@ async function connect(adapter){
 }
 function send(force){
   if(!room||!joined)return;const now=performance.now();if(!force&&now-lastSent<90)return;
-  const s={n:player.name,c:player.color,x:+player.x.toFixed(2),z:+player.z.toFixed(2),r:+player.ry.toFixed(2),m:player.moving?1:0,e:myEmote,t:myEmoteT,a:mode==='walk'?'':mode,h:held?held.k:'',w:player.wear||''};if(myBall&&Date.now()-myBall[0]<4000)s.b=myBall;if(myGift&&Date.now()-myGift.at<25000)s.g=myGift;if(mySnowman)s.sm=mySnowman;
+  const s={n:player.name,c:player.color,x:+player.x.toFixed(2),z:+player.z.toFixed(2),r:+player.ry.toFixed(2),m:player.moving?1:0,e:myEmote,t:myEmoteT,a:mode==='walk'?'':mode,h:held?held.k:'',w:player.wear||''};if(myBall&&Date.now()-myBall[0]<4000)s.b=myBall;if(myGift&&Date.now()-myGift.at<25000)s.g=myGift;if(!CLOUD&&mySnowman)s.sm=mySnowman;if(!CLOUD&&myRemovedSnowman)s.rm=myRemovedSnowman;
   if(mode==='wheel'||(mode==='ski'&&skier)){
     const point=new THREE.Vector3();
     (mode==='wheel'?cabins[rideIdx]:skier.g).getWorldPosition(point);
     s.x=+point.x.toFixed(2);s.y=+point.y.toFixed(2);s.z=+point.z.toFixed(2);
   }
+  if(mode==='ski'&&ski){s.r=ski.th;s.m=0;if(ski.state==='lift')s.lift=+ski.lt.toFixed(4)}
   const k=JSON.stringify(s);if(k===sentKey&&!force)return;sentKey=k;lastSent=now;room.presence(s).catch(()=>{});
 }
 function renderWho(){
@@ -2367,7 +2429,7 @@ function updateBalls(dt){
 }
 function peerBall(o,b){if(!Array.isArray(b)||b.length!==4||b[0]===o.bt)return;o.bt=b[0];if(Date.now()-b[0]>4000)return;const [t,x,z,r]=b.map(Number);if(![x,z,r].every(isFinite))return;throwBall(x,z,r,false,o);o.av.waveUntil=performance.now()+400}
 /* snowmen */
-const snowmen=[],smSeen=new Set();const SCARF=['#f06f8f','#7fc4a4','#8ab4ff','#c9b6f2','#f6d69a'];let mySnowman=null,smBuild=null;
+const snowmen=[],smSeen=new Set();const SCARF=['#f06f8f','#7fc4a4','#8ab4ff','#c9b6f2','#f6d69a'];let mySnowman=null,myRemovedSnowman=null,smBuild=null;
 const carrotG=new THREE.ConeGeometry(.08,.45,8);carrotG.rotateX(PI/2);
 function addSnowman(s,fresh){if(!s||smSeen.has(s.id)||![s.x,s.z].every(isFinite))return;smSeen.add(s.id);
   const g=new THREE.Group();g.position.set(s.x,0,s.z);g.rotation.y=+s.r||0;const SC=Math.max(.5,Math.min(1.4,+s.sc||1));
@@ -2381,14 +2443,86 @@ function addSnowman(s,fresh){if(!s||smSeen.has(s.id)||![s.x,s.z].every(isFinite)
   if(s.h===1){const brim=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.05,16),coal);brim.position.y=2.9;g.add(brim);const top=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.5,16),coal);top.position.y=3.15;g.add(top);const band=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.1,16),M(col));band.position.y=2.97;g.add(band)}
   else if(s.h===2){const hat=new THREE.Mesh(avGeo.hat,RED);hat.scale.setScalar(1.2);hat.position.y=3.2;g.add(hat);const tr=new THREE.Mesh(avGeo.trim,SNOW);tr.rotation.x=PI/2;tr.position.y=2.9;tr.scale.setScalar(1.2);g.add(tr)}
   const nm=clean(s.n);if(nm){const l=bubbleSprite(`${nm}'s snowman`,{h:.36,px:30,bg:'rgba(255,250,252,.9)',fg:'#5a2a3a'});l.position.y=3.9;g.add(l)}
-  g.scale.setScalar(SC);scene.add(g);const rec={...s,g};snowmen.push(rec);obstacles.push({x:s.x,z:s.z,r:.9*SC,sm:s.id});camBlock.push(new THREE.Box3(new THREE.Vector3(s.x-.7,-1,s.z-.7),new THREE.Vector3(s.x+.7,3,s.z+.7)));
+  g.scale.setScalar(SC);scene.add(g);const rec={...s,g};snowmen.push(rec);obstacles.push({x:s.x,z:s.z,r:.9*SC,sm:s.id});rec.block=new THREE.Box3(new THREE.Vector3(s.x-.7,-1,s.z-.7),new THREE.Vector3(s.x+.7,3,s.z+.7));camBlock.push(rec.block);
   if(fresh){g.scale.setScalar(.01);let k=0;const iv=setInterval(()=>{k+=.08;g.scale.setScalar(Math.min(1,k)*SC);if(k>=1)clearInterval(iv)},16)}
-  while(snowmen.length>60){const old=snowmen.shift();scene.remove(old.g);const oi=obstacles.findIndex(o=>o.sm===old.id);if(oi>=0)obstacles.splice(oi,1)}}
-const smStore={sb:null,async init(){if(notesStore.sb){this.sb=notesStore.sb;try{const {data}=await this.sb.from('snowmen').select('*').order('created_at',{ascending:false}).limit(60);(data||[]).reverse().forEach(r=>addSnowman({id:'s'+r.id,x:+r.x,z:+r.z,r:+r.r||0,c:r.c|0,h:r.h|0,n:r.name,sc:+r.sc||1}));
-    this.sb.channel('snowmen').on('postgres_changes',{event:'INSERT',schema:'public',table:'snowmen'},p=>{const r=p.new;addSnowman({id:'s'+r.id,x:+r.x,z:+r.z,r:+r.r||0,c:r.c|0,h:r.h|0,n:r.name,sc:+r.sc||1},true)}).subscribe();return}catch(e){}}
-  store.get('xv-snowmen',[]).forEach(s=>addSnowman(s))},
-  async add(s){if(this.sb){const {data,error}=await this.sb.from('snowmen').insert({x:s.x,z:s.z,r:s.r,c:s.c,h:s.h,sc:s.sc||1,name:s.n,user_id:me&&me.id}).select().single();if(!error&&data){s.id='s'+data.id}}
-    else{const all=store.get('xv-snowmen',[]);all.push(s);store.set('xv-snowmen',all.slice(-40))}addSnowman(s,true)}};
+  while(snowmen.length>60)removeSnowmanMesh(snowmen[0].id);
+}
+function removeSnowmanMesh(id){
+  const i=snowmen.findIndex(s=>s.id===id);
+  if(i<0)return;
+  const [s]=snowmen.splice(i,1);
+  scene.remove(s.g);smSeen.delete(id);
+  const obstacle=obstacles.findIndex(o=>o.sm===id),block=camBlock.indexOf(s.block);
+  if(obstacle>=0)obstacles.splice(obstacle,1);
+  if(block>=0)camBlock.splice(block,1);
+}
+function cloudSnowman(r,fresh=false){
+  addSnowman({id:'s'+r.id,owner:r.user_id,x:+r.x,z:+r.z,r:+r.r||0,c:r.c|0,h:r.h|0,n:r.name,sc:+r.sc||1},fresh);
+}
+let snowRevision=0,readingSnow=false;
+async function refreshSnow(){
+  if(!sb||!me||readingSnow)return;
+  readingSnow=true;
+  const revision=snowRevision;
+  try{
+    const {data,error}=await sb.from('snowmen').select('*').order('created_at',{ascending:false}).limit(60);
+    if(error||revision!==snowRevision)return;
+    const ids=new Set(data.map(r=>'s'+r.id));
+    for(const s of [...snowmen])if(!ids.has(s.id))removeSnowmanMesh(s.id);
+    data.reverse().forEach(r=>cloudSnowman(r));
+  }finally{readingSnow=false}
+}
+const smStore={
+  async init(){
+    if(CLOUD){
+      sb.channel('snowmen').on('postgres_changes',{event:'INSERT',schema:'public',table:'snowmen'},p=>{
+        snowRevision++;cloudSnowman(p.new,true);
+      }).on('postgres_changes',{event:'DELETE',schema:'public',table:'snowmen'},p=>{
+        snowRevision++;removeSnowmanMesh('s'+p.old.id);
+      }).subscribe(status=>{if(status==='SUBSCRIBED')refreshSnow()});
+      await refreshSnow();
+      setInterval(()=>{if(!document.hidden)refreshSnow()},10000);
+    }else store.get('xv-snowmen',[]).forEach(s=>addSnowman({...s,local:true}));
+  },
+  async add(s){
+    if(CLOUD){
+      const {data,error}=await sb.from('snowmen').insert({x:s.x,z:s.z,r:s.r,c:s.c,h:s.h,sc:s.sc||1,name:s.n,user_id:me.id}).select().single();
+      if(error){toast('Could not save your snowman: '+error.message);return false}
+      snowRevision++;cloudSnowman(data,true);
+    }else{
+      const all=store.get('xv-snowmen',[]);all.push(s);store.set('xv-snowmen',all.slice(-40));
+      addSnowman({...s,local:true},true);
+    }
+    return true;
+  }
+};
+function ownsSnowman(s){
+  return CLOUD?!!me&&s.owner===me.id:s.local===true;
+}
+$('#sbRemove').onclick=()=>{
+  $('#snowMenu').classList.remove('on');
+  const distance=s=>Math.hypot(s.x-player.x,s.z-player.z);
+  const target=snowmen.filter(s=>ownsSnowman(s)&&distance(s)<=6).sort((a,b)=>distance(a)-distance(b))[0];
+  if(!target){toast('Walk up to one of your own snowmen first.');return}
+  mBody.innerHTML='<h2 id="mTitle">Remove your nearest snowman?</h2><p>This clears it from the town for everyone.</p><div class="btnrow"><button class="pbtn alt" id="smKeep">Keep it</button><button class="pbtn" id="smRemove">Remove snowman</button></div>';
+  openModal();$('#smKeep').onclick=closeModal;
+  $('#smRemove').onclick=async event=>{
+    const button=event.currentTarget;button.disabled=true;
+    try{
+      if(CLOUD){
+        const {data,error}=await sb.from('snowmen').delete().eq('id',target.id.slice(1)).eq('user_id',me.id).select('id');
+        if(error)throw error;
+        if(!data.length){refreshSnow();throw new Error('Removal was not permitted or the snowman is already gone.')}
+        snowRevision++;
+      }else{
+        store.set('xv-snowmen',store.get('xv-snowmen',[]).filter(s=>s.id!==target.id));
+        if(mySnowman?.[0]===target.id)mySnowman=null;
+        myRemovedSnowman=target.id;send(true);
+      }
+      removeSnowmanMesh(target.id);closeModal();toast('Snowman removed.');
+    }catch(error){button.disabled=false;toast(error.message||'Could not remove the snowman. Try again.')}
+  };
+};
 if(!CLOUD)setTimeout(()=>smStore.init(),1800);
 function buildSnowman(){if(mode!=='walk'||!joined||modalOpen()||smBuild)return;
   const x=player.x+Math.sin(player.ry)*2,z=player.z+Math.cos(player.ry)*2;
@@ -2397,13 +2531,13 @@ function buildSnowman(){if(mode!=='walk'||!joined||modalOpen()||smBuild)return;
   const roll=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),SNOW);roll.position.set(x,0,z);roll.scale.setScalar(.15);scene.add(roll);
   smBuild={x,z,roll,t:0};setBubble(player.av,'Rolling a snowball...');
 }
-function updateBuild(dt){if(!smBuild)return;const b=smBuild;b.t+=dt;
+async function updateBuild(dt){if(!smBuild)return;const b=smBuild;b.t+=dt;
   if(mode!=='walk'||player.moving){scene.remove(b.roll);smBuild=null;return}
   const k=Math.min(1,b.t/2.4);b.roll.scale.setScalar(.15+k*.65);b.roll.position.y=b.roll.scale.x*.85;b.roll.rotation.x+=dt*4;player.av.body.position.y=-.18;
   if(Math.floor(b.t*3)!==Math.floor((b.t-dt)*3))crunch();
   if(k>=1){scene.remove(b.roll);smBuild=null;const s={id:'m'+Math.random().toString(36).slice(2,9),x:+b.x.toFixed(2),z:+b.z.toFixed(2),r:+(player.ry+PI).toFixed(2),c:Math.floor(rnd()*SCARF.length),h:Math.floor(rnd()*3),n:player.name};
-    mySnowman=[s.id,s.x,s.z,s.r,s.c,s.h];smStore.add(s);send(true);chime(1318);setTimeout(()=>chime(1760),150);setBubble(player.av,'Ta-da! My snowman!')}}
-function peerSnowman(o,a){if(!Array.isArray(a)||(a.length!==6&&a.length!==7))return;const [id,x,z,r,c,h,sc]=a;if(typeof id!=='string'||smSeen.has(id))return;if(![x,z,r].every(v=>isFinite(+v))||Math.abs(x)>90||z<-60||z>80)return;addSnowman({id,x:+x,z:+z,r:+r,c:c|0,h:h|0,n:o.name,sc:+sc||1},true)}
+    mySnowman=[s.id,s.x,s.z,s.r,s.c,s.h];if(!await smStore.add(s))return;send(true);chime(1318);setTimeout(()=>chime(1760),150);setBubble(player.av,'Ta-da! My snowman!')}}
+function peerSnowman(o,a){if(!Array.isArray(a)||(a.length!==6&&a.length!==7))return;const [id,x,z,r,c,h,sc]=a;if(typeof id!=='string'||smSeen.has(id))return;if(![x,z,r].every(v=>isFinite(+v))||Math.abs(x)>90||z<-60||z>80)return;addSnowman({id,peer:o.account,x:+x,z:+z,r:+r,c:c|0,h:h|0,n:o.name,sc:+sc||1},true)}
 $('#snowBtn').onclick=()=>{$('#say').classList.remove('on');$('#go').classList.remove('on');const on=$('#snowMenu').classList.toggle('on');$('#snowBtn').setAttribute('aria-expanded',on)};
 $('#sbThrow').onclick=()=>{$('#snowMenu').classList.remove('on');myThrow()};$('#sbBuild').onclick=()=>rollToggle();$('#rollBtn').onclick=()=>rollToggle();
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||!joined||modalOpen()||e.repeat)return;if(e.code==='KeyG')myThrow();if(e.code==='KeyR')rollToggle()});
@@ -2487,9 +2621,9 @@ function decorate(pile){
 <div class="btnrow"><button class="pbtn" id="smDone">Finish my snowman</button></div>`;openModal();
   mBody.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{col=+b.dataset.c;mBody.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   mBody.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hat=+b.dataset.h;mBody.querySelectorAll('[data-h]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  $('#smDone').onclick=()=>{closeModal();const sc=Math.max(.6,Math.min(1.3,pile.balls[0].r/.8));pile.balls.forEach(b=>scene.remove(b.m));const oi=obstacles.indexOf(pile.obs);if(oi>=0)obstacles.splice(oi,1);piles.splice(piles.indexOf(pile),1);
+  $('#smDone').onclick=async()=>{closeModal();const sc=Math.max(.6,Math.min(1.3,pile.balls[0].r/.8));pile.balls.forEach(b=>scene.remove(b.m));const oi=obstacles.indexOf(pile.obs);if(oi>=0)obstacles.splice(oi,1);piles.splice(piles.indexOf(pile),1);
     const s={id:'m'+Math.random().toString(36).slice(2,9),x:+pile.x.toFixed(2),z:+pile.z.toFixed(2),r:+(player.ry+PI).toFixed(2),c:col,h:hat,n:player.name,sc:+sc.toFixed(2)};
-    mySnowman=[s.id,s.x,s.z,s.r,s.c,s.h,s.sc];smStore.add(s);markTask('snowman');send(true);chime(1318);setTimeout(()=>chime(1760),150);setBubble(player.av,'Ta-da! My snowman!')}}
+    mySnowman=[s.id,s.x,s.z,s.r,s.c,s.h,s.sc];if(!await smStore.add(s))return;markTask('snowman');send(true);chime(1318);setTimeout(()=>chime(1760),150);setBubble(player.av,'Ta-da! My snowman!')}}
 
 /* ---------------- sitting on chairs ---------------- */
 const SEATS={'Hot Cocoa':[[-4.6,2,PI/2,.62,1],[-2.4,2,-PI/2,.62,1],[2.4,2,PI/2,.62,1],[4.6,2,-PI/2,.62,1]],
@@ -2831,7 +2965,7 @@ renderer.setAnimationLoop(()=>{
   wheel.rotation.z+=dt*(mode==='wheel'?.14:.06);cabins.forEach(c=>c.rotation.z=-wheel.rotation.z);
   treeTop.children[0].rotation.y=Math.sin(T)*.3;
   const st=beacon.getObjectByName('star');st.rotation.y+=dt*2;st.position.y=ADV.h+7.5+Math.sin(T*3)*.3;
-  {const my=mode==='ski'&&ski&&ski.state==='lift'?ski.lt:null;for(let i=0;i<GONDS.length;i++){const u=((T/22+i/GONDS.length*2)%2),up=u<1,t=up?u:2-u;const p=new THREE.Vector3().lerpVectors(liftA,liftB,t);p.x+=up?-LIFT_OFF:LIFT_OFF;GONDS[i].position.copy(p);GONDS[i].rotation.y=0;GONDS[i].visible=!(up&&my!==null&&Math.abs(t-my)<.06)}}
+  {const my=mode==='ski'&&ski&&ski.state==='lift'?ski.lt:null;for(let i=0;i<GONDS.length;i++){const u=((T/22+i/GONDS.length*2)%2),up=u<1,t=up?u:2-u;const p=new THREE.Vector3().lerpVectors(liftA,liftB,t);p.x+=up?-LIFT_OFF:LIFT_OFF;GONDS[i].userData.up=up;GONDS[i].userData.progress=t;GONDS[i].position.copy(p);GONDS[i].rotation.y=0;GONDS[i].visible=!(up&&my!==null&&Math.abs(t-my)<.06)}}
   updateLEDs(T);
   const cx=mode==='ski'&&ski?ski.x:camT.x,cz=mode==='ski'&&ski?ski.z:camT.z,cy=mode==='ski'&&ski?slopeY(ski.z):0;
   for(let i=0;i<SNOWN;i++){let y=sArr[i*3+1]-dt*(1.2+(i%5)*.25);if(y<cy-2)y+=42;else if(y>cy+42)y-=42;sArr[i*3+1]=y;sArr[i*3]+=Math.sin(T+i)*dt*.3;
@@ -2845,6 +2979,7 @@ renderer.setAnimationLoop(()=>{
     updatePrompt();send(false);
   }
   for(const o of others.values()){const k=Math.min(1,dt*10);if(Math.hypot(o.tx-o.x,o.tz-o.z)>30){o.x=o.tx;o.z=o.tz}o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;let d=o.tr-o.ry;d=Math.atan2(Math.sin(d),Math.cos(d));o.ry+=d*k;o.av.g.position.set(o.x,o.y||0,o.z);o.av.g.rotation.y=o.ry;animateAvatar(o.av,dt,o.m,now)}
+  updateLiftRiders(now);
   updateBalls(dt);updateTrain(dt);updateDeer(dt);updateRolling(dt);updateCamera(dt,T);composer.render();
 });
 </script>
