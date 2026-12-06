@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 @keyframes fade{0%{opacity:0;transform:translateY(-6px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
 /* ride and ski HUDs */
 .modehud{left:50%;top:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 18px;font-weight:800;backdrop-filter:blur(8px)}
-.modehud button{height:44px;padding:0 18px;border:none;border-radius:999px;background:var(--gold);color:#5a2a3a;font-weight:800}.modehud button.alt{background:#fff}@media(max-width:640px){.modehud span{display:none}}
+.modehud button{height:44px;padding:0 18px;border:none;border-radius:999px;background:var(--gold);color:#5a2a3a;font-weight:800}.modehud button.alt{background:#fff}@media(max-width:640px){.modehud span{display:none}#sleighHud span{display:inline;font-size:13px}#sleighHud button{padding:0 12px}}
 #skiStats{font-variant-numeric:tabular-nums}
 .steer{bottom:24px;display:none;width:84px;height:84px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:34px;font-weight:800;place-items:center}
 #sl{left:24px}#sr{right:24px}
@@ -113,7 +113,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div class="hud modehud hidden" id="rideHud"><span>Ferris wheel · arrows or drag to look around</span><button id="rideView" class="alt">View: My eyes</button><button id="rideExit">Get off</button></div>
 <div class="hud modehud hidden" id="skiHud"><span id="skiStats">0 presents · 0.0s</span><button class="alt" id="liftView" hidden>View: Outside the cabin</button><button class="alt" id="liftSkip" hidden>Skip to the top</button><button class="alt" id="skiTrick">Spin trick</button><button class="alt" id="skiRestart">Try again</button><button id="skiExit">Leave the slope</button></div>
 <div id="skiPop" aria-live="polite"></div>
-<div class="hud modehud hidden" id="sleighHud"><span id="sleighTxt">All aboard!</span><button id="sleighOff">Get off</button></div>
+<div class="hud modehud hidden" id="sleighHud"><span id="sleighTxt">All aboard!</span><button id="sleighGo">Take off now</button><button class="alt" id="sleighOff">Get off</button></div>
 <button class="hud steer" id="sl" aria-label="Steer left">&#8249;</button><button class="hud steer" id="sr" aria-label="Steer right">&#8250;</button>
 <div class="hud hidden" id="count"></div>
 
@@ -1394,7 +1394,7 @@ else if(it.type==='advent')enterAdvent();
   else if(it.type==='market'){setBubble(player.av,'Ooh, the market!');toast('Welcome to the Christmas market. Walk up to any stall to see what it sells.')}
 }
 const promptEl=$('#prompt');promptEl.onclick=()=>near&&openThing(near);
-const PROMPT={stall:it=>`Buy at the ${it.name} stall`,tree:()=>'Hang a note on the tree',market:()=>'Look around the market',mail:()=>'Read your letter',advent:()=>'Enter the Advent House',wheel:()=>'Ride the ferris wheel',ski:()=>'Go skiing',shop:it=>`Go inside the ${it.name}`,act:it=>it.label,door:()=>'Leave the shop',seat:()=>'Sit down',stand:()=>'Stand up',photo:()=>'Take a group photo',sleigh:()=>sleighState().flying?`Sleigh is flying, next ride in ${Math.ceil(sleighState().wait)}s`:'Hop on Santa\'s sleigh',carol:()=>'Play at the carol corner',snowpark:()=>''};
+const PROMPT={stall:it=>`Buy at the ${it.name} stall`,tree:()=>'Hang a note on the tree',market:()=>'Look around the market',mail:()=>'Read your letter',advent:()=>'Enter the Advent House',wheel:()=>'Ride the ferris wheel',ski:()=>'Go skiing',shop:it=>`Go inside the ${it.name}`,act:it=>it.label,door:()=>'Leave the shop',seat:()=>'Sit down',stand:()=>'Stand up',photo:()=>'Take a group photo',sleigh:()=>sleighPrompt(),carol:()=>'Play at the carol corner',snowpark:()=>''};
 function updatePrompt(){
   let best=null,bd=3.2*3.2;if(player.sit){best={type:'stand',pos:new THREE.Vector3(player.x,0,player.z)}}else if(mode==='shop'&&!path&&curRoom){bd=1.6*1.6;for(const it of curRoom.stations){const d=(it.pos.x-player.x)**2+(it.pos.z-player.z)**2;if(d<bd){bd=d;best=it}}}else if(mode==='walk'&&!path)for(const it of interact){const d=(it.pos.x-player.x)**2+(it.pos.z-player.z)**2;if(d<bd){bd=d;best=it}}
   if(best!==near){near=best;if(!near)promptEl.classList.remove('on');else{promptEl.innerHTML=esc(PROMPT[near.type](near))+(isTouch?'':'<kbd>F</kbd>');promptEl.classList.add('on')}}
@@ -1719,7 +1719,7 @@ async function connect(adapter){
       const key=p.peer||p.account;if(live.has(key))continue;live.add(key);try{
       let o=others.get(key);const col=/^#[0-9a-f]{6}$/i.test(pr.c)?pr.c:'#8ab4ff';
       if(!o){o={av:makeAvatar(col,n,false,key),x:pr.x,z:pr.z,ry:pr.r||0,et:pr.t,name:n,a:''};others.set(key,o);if(joined)toast(`${n} walked into town`)}
-      o.account=p.account||p.peer;o.sl=pr.a==='sleigh'?(+pr.sl||0):0;const tm=pr.tm==='p'||pr.tm==='m'?pr.tm:'';if(tm!==o.tm){o.tm=tm;dressTeam(o.av,tm)}
+      o.account=p.account||p.peer;o.fl=pr.a==='sleigh'&&Array.isArray(pr.fl)&&pr.fl.length===3&&typeof pr.fl[0]==='string'&&Number.isFinite(pr.fl[1])&&Number.isFinite(pr.fl[2])?[pr.fl[0].slice(0,12),pr.fl[1],pr.fl[2]]:null;const tm=pr.tm==='p'||pr.tm==='m'?pr.tm:'';if(tm!==o.tm){o.tm=tm;dressTeam(o.av,tm)}
       o.rc=Array.isArray(pr.rc)&&pr.rc.length===2&&pr.rc.every(Number.isFinite)?pr.rc:null;o.ph=Number.isFinite(pr.ph)?pr.ph:0;
       if(Array.isArray(pr.nt)&&pr.nt[0]!==o.ntSeq){const first=o.ntSeq===undefined;o.ntSeq=pr.nt[0];if(!first)hearNote({u:o.name,k:pr.nt[1]==='bell'?'bell':'piano',n:String(pr.nt[2]).slice(0,4),x:o.x,z:o.z})}if(typeof pr.o==='string'&&pr.o!==o.of){o.of=pr.o;dressAvatar(o.av,parseOutfit(pr.o))}
       o.tx=Math.max(-260,Math.min(260,pr.x));o.tz=Math.max(SKI.zt-12,Math.min(240,pr.z));o.inShop=o.tz>150;o.tr=+pr.r||0;o.m=!!pr.m;
@@ -1739,7 +1739,7 @@ async function connect(adapter){
 }
 function send(force){
   if(!room||!joined)return;const now=performance.now();if(!force&&now-lastSent<90)return;
-  const s={n:player.name,c:player.color,x:+player.x.toFixed(2),z:+player.z.toFixed(2),r:+player.ry.toFixed(2),m:player.moving?1:0,e:myEmote,t:myEmoteT,a:mode==='walk'?'':mode,h:held?held.k:'',w:player.wear||''};s.o=packOutfit(myOutfit);Object.assign(s,extraP);if(mode!=='sleigh')delete s.sl;if(myBall&&Date.now()-myBall[0]<4000)s.b=myBall;if(myGift&&Date.now()-myGift.at<25000)s.g=myGift;if(!CLOUD&&mySnowman)s.sm=mySnowman;if(!CLOUD&&myRemovedSnowman)s.rm=myRemovedSnowman;
+  const s={n:player.name,c:player.color,x:+player.x.toFixed(2),z:+player.z.toFixed(2),r:+player.ry.toFixed(2),m:player.moving?1:0,e:myEmote,t:myEmoteT,a:mode==='walk'?'':mode,h:held?held.k:'',w:player.wear||''};s.o=packOutfit(myOutfit);Object.assign(s,extraP);if(mode!=='sleigh')delete s.fl;if(myBall&&Date.now()-myBall[0]<4000)s.b=myBall;if(myGift&&Date.now()-myGift.at<25000)s.g=myGift;if(!CLOUD&&mySnowman)s.sm=mySnowman;if(!CLOUD&&myRemovedSnowman)s.rm=myRemovedSnowman;
   if(mode==='wheel'||(mode==='ski'&&skier)){
     const point=new THREE.Vector3();
     (mode==='wheel'?cabins[rideIdx]:skier.g).getWorldPosition(point);
@@ -1841,7 +1841,7 @@ $('#joinForm').addEventListener('submit',e=>{
   player.name=n;store.set('xv-me',{n,c:player.color});walkIn();
 });
 
-window.__t={findPerson,connect,get others(){return others},boardSleigh,leaveSleigh,openPhoto,openCarol,openScores,openSanta,get sleighClock(){return sleighClock()},openWardrobe,dressAvatar,get myOutfit(){return myOutfit},get ski(){return ski},setLook(a,p){lookYaw=a;lookPitch=p},markTask,openEditor,get tasksDone(){return tasksDone},renderTask,showItem,rollToggle,letGo,sitDown,standUp,get piles(){return piles},get deer(){return DEER.length},get liftView(){return liftView},openShopAct,closeShopAct,myThrow,buildSnowman,openBag,stowHeld,get bag(){return bag},get mode(){return mode},get snowmen(){return snowmen.length},get curRoom(){return curRoom},get dbg(){return camBlock.length+'/'+obstacles.filter(o=>o.box).length},get cam(){return [camera.position.x,camera.position.y,camera.position.z,camDist,thirdD,view,camPitch]},get camBlock(){return camBlock},liftDone,enterShop,leaveShop,openAct,setRideView,openMap,openStall,openTree,get held(){return held},useHeld,startFirstVisit,setView,setNight,openGuide,get camYaw(){return camYaw},walkTo,findPath,get player(){return player},goPlace,enterAdvent,showItem,openLetter,startRide,endRide,startSki,endSki,get ski(){return ski}};
+window.__t={findPerson,connect,get others(){return others},boardSleigh,leaveSleigh,openPhoto,openCarol,openScores,openSanta,get flights(){return flights()},takeOffNow,openWardrobe,dressAvatar,get myOutfit(){return myOutfit},get ski(){return ski},setLook(a,p){lookYaw=a;lookPitch=p},markTask,openEditor,get tasksDone(){return tasksDone},renderTask,showItem,rollToggle,letGo,sitDown,standUp,get piles(){return piles},get deer(){return DEER.length},get liftView(){return liftView},openShopAct,closeShopAct,myThrow,buildSnowman,openBag,stowHeld,get bag(){return bag},get mode(){return mode},get snowmen(){return snowmen.length},get curRoom(){return curRoom},get dbg(){return camBlock.length+'/'+obstacles.filter(o=>o.box).length},get cam(){return [camera.position.x,camera.position.y,camera.position.z,camDist,thirdD,view,camPitch]},get camBlock(){return camBlock},liftDone,enterShop,leaveShop,openAct,setRideView,openMap,openStall,openTree,get held(){return held},useHeld,startFirstVisit,setView,setNight,openGuide,get camYaw(){return camYaw},walkTo,findPath,get player(){return player},goPlace,enterAdvent,showItem,openLetter,startRide,endRide,startSki,endSki,get ski(){return ski}};
 /* ---------------- day and night ---------------- */
 let night=false;
 const starPts=(()=>{const sp=[];for(let i=0;i<1000;i++){const a=Math.random()*PI*2,e=.12+Math.random()*1.3,r=400;sp.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}
@@ -1996,7 +1996,7 @@ function drawMap(){
 let mapFirst=false;
 const PLAY_PINS=()=>[['sleigh',"Santa's sleigh",SLEIGH.x,SLEIGH.z],['photo','Photo spot',PHOTO.x,PHOTO.z],['carol','Carol corner',CAROL.x,CAROL.z]];
 const PLAY=[
- {e:'🛷',n:"Santa's sleigh",d:'Up to 4 people fly over the whole town together. Leaves every 80 seconds.',go:()=>goPlace('sleigh')},
+ {e:'🛷',n:"Santa's sleigh",d:'Call it any time. Ride alone or with up to 4 people, flying over the whole town.',go:()=>goPlace('sleigh')},
  {e:'📸',n:'Group photo',d:'Stand in the pink ring by the giant tree, start the countdown, everyone gets the photo.',go:()=>goPlace('photo')},
  {e:'🎹',n:'Carol corner',d:'One plays Jingle Bells on the piano, one rings the bells. Play together for a duet!',go:()=>goPlace('carol')},
  {e:'⛷️',n:'Ski race',d:'Ride the gondola up and race down with friends. Live places and race results.',go:()=>goPlace('ski')},
@@ -3275,46 +3275,65 @@ function dressTeam(av,t){if(!av)return;if(av.teamBand){av.body.remove(av.teamBan
 extraP.tm=myTeam;
 $('#sbScores').onclick=()=>{$('#snowMenu').classList.remove('on');openScores()};
 
-/* ===================== 3. Santa's sleigh ride ===================== */
-const SLEIGH={x:PARK.x,z:PARK.z,cycle:80,fly:58};
+/* ===================== 3. Santa's sleigh ride: call it any time ===================== */
+const SLEIGH={x:PARK.x,z:PARK.z,fly:58000,board:10000};
 const sleighPath=(()=>{const pts=[[0,1.2,0],[10,4,-6],[30,18,-20],[60,30,-10],[90,34,25],[95,36,70],[70,32,105],[30,28,110],[0,26,85],[-10,24,50],[-5,14,20],[-2,5,6]].map(([dx,y,dz])=>new THREE.Vector3(SLEIGH.x+dx,y,SLEIGH.z+dz-30));
   pts[0].set(SLEIGH.x,1.2,SLEIGH.z);pts[pts.length-1].set(SLEIGH.x-1,3,SLEIGH.z+4);return new THREE.CatmullRomCurve3(pts,true,'centripetal')})();
-const sleigh=new THREE.Group();addTown(sleigh);const sleighDeer=[];
-{const C=M(0xe0506a),Wd=M(0xfffaf7),add=(geo,mat,x,y,z,r=[0,0,0])=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(...r);m.castShadow=true;sleigh.add(m);return m};
-  add(rbox(2.4,.9,3.6,.25),C,0,.75,0);add(rbox(2.5,.25,3.7,.1),GOLD,0,1.2,0);add(rbox(2.4,1.3,.4,.2),C,0,1.5,-1.65);add(new THREE.TorusGeometry(.6,.1,8,16,PI),GOLD,0,2.1,-1.65,[0,0,0]);
+function makeSleigh(){const g=new THREE.Group();g.userData.isSleigh=true;const deer=[];
+  const C=M(0xe0506a),Wd=M(0xfffaf7),add=(geo,mat,x,y,z,r=[0,0,0])=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(...r);m.castShadow=true;g.add(m);return m};
+  add(rbox(2.4,.9,3.6,.25),C,0,.75,0);add(rbox(2.5,.25,3.7,.1),GOLD,0,1.2,0);add(rbox(2.4,1.3,.4,.2),C,0,1.5,-1.65);add(new THREE.TorusGeometry(.6,.1,8,16,PI),GOLD,0,2.1,-1.65);
   for(const sz of[-.6,.8])add(rbox(2.1,.25,.8,.08),Wd,0,1.12,sz);
   for(const s of[-1,1]){add(box(.12,.12,4.4),GOLD,s*1.05,.12,.2);add(new THREE.TorusGeometry(.45,.08,8,12,PI),GOLD,s*1.05,.55,2.4,[0,PI/2,0]);for(const z of[-1.2,1.2])add(box(.1,.5,.1),GOLD,s*1.05,.4,z)}
-  for(let i=0;i<4;i++){const d=makeDeer(i===0);d.g.scale.setScalar(.95);d.g.position.set((i%2?.8:-.8),0,4.6+Math.floor(i/2)*2.2);sleigh.add(d.g);d.ph=0;sleighDeer.push(d)}
-  const sign=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#fffafb';rr(g,0,0,w,h,24);g.fill();g.fillStyle='#e0708f';g.font='700 52px Fraunces, serif';g.textAlign='center';g.textBaseline='middle';g.fillText("Santa's Sleigh Stop",w/2,h/2+3)});
+  for(let i=0;i<4;i++){const d=makeDeer(i===0);d.g.scale.setScalar(.95);d.g.position.set((i%2?.8:-.8),0,4.6+Math.floor(i/2)*2.2);g.add(d.g);deer.push(d)}
+  return {g,deer}}
+// the sleigh that always waits at the stop
+const parked=makeSleigh();addTown(parked.g);parked.g.position.set(SLEIGH.x,0,SLEIGH.z+1.5);parked.g.rotation.y=PI/2;
+{const sign=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#fffafb';rr(g,0,0,w,h,24);g.fill();g.fillStyle='#e0708f';g.font='700 52px Fraunces, serif';g.textAlign='center';g.textBaseline='middle';g.fillText("Santa's Sleigh Stop",w/2,h/2+3)});
   const post=new THREE.Group();post.position.set(SLEIGH.x+4,0,SLEIGH.z-3.5);addTown(post);const pm=new THREE.Mesh(rbox(.3,3,.3,.08),M(0xf4a7b9));pm.position.y=1.5;post.add(pm);const bd=new THREE.Mesh(new THREE.PlaneGeometry(3,.75),new THREE.MeshStandardMaterial({map:sign,side:THREE.DoubleSide}));bd.position.y=3.2;post.add(bd);
   obstacles.push({x:SLEIGH.x,z:SLEIGH.z+1.5,r:2.6});interact.push({type:'sleigh',pos:new THREE.Vector3(SLEIGH.x+2.8,0,SLEIGH.z-1)})}
-let sleighSeat=-1,sleighBoardT=0;
-const sleighClock=()=>(Date.now()/1000)%SLEIGH.cycle;
-function sleighState(){const t=sleighClock();return t<SLEIGH.fly?{flying:true,u:t/SLEIGH.fly,wait:SLEIGH.cycle-t}:{flying:false,wait:SLEIGH.cycle-t}}
-function sleighRiders(){const rs=[];if(mode==='sleigh')rs.push({me:true,t:sleighBoardT,name:player.name});for(const [k,o] of others)if(o.a==='sleigh'&&o.sl)rs.push({o,t:o.sl,name:o.name});rs.sort((a,b)=>a.t-b.t);return rs.slice(0,4)}
-const SEATS4=[[-.55,-.6],[.55,-.6],[-.55,.8],[.55,.8]];
-function boardSleigh(){const st=sleighState();if(st.flying){toast(`The sleigh is flying! Next ride in ${Math.ceil(st.wait)}s`);return}
-  if(sleighRiders().length>=4){toast('The sleigh is full. Catch the next one!');return}
-  mode='sleigh';sleighBoardT=Date.now();extraP.sl=sleighBoardT;player.av.g.visible=true;lookYaw=0;lookPitch=0;
-  ['#actions','#zoom','#keyhint','#joy','#prompt'].forEach(s=>$(s).classList.add('hidden'));$('#sleighHud').classList.remove('hidden');send(true);setBubble(player.av,'All aboard!');bellNote(1568)}
-function leaveSleigh(){if(mode!=='sleigh')return;mode='walk';delete extraP.sl;scene.add(player.av.g);player.av.g.scale.setScalar(1);player.x=SLEIGH.x+3.5;player.z=SLEIGH.z-2;player.vx=player.vz=0;
+// a flight = one sleigh trip. Everyone on it shares its id; take-off time is the earliest any rider asked for.
+let myFlight=null;// {fid,sd,st}
+const flightMeshes=new Map();
+function flights(){const F=new Map();const put=(fid,sd,st,rider)=>{let f=F.get(fid);if(!f){f={fid,sd,riders:[]};F.set(fid,f)}f.sd=Math.min(f.sd,sd);f.riders.push({...rider,st})};
+  if(mode==='sleigh'&&myFlight)put(myFlight.fid,myFlight.sd,myFlight.st,{me:true,name:player.name});
+  for(const o of others.values())if(o.a==='sleigh'&&o.fl)put(o.fl[0],o.fl[1],o.fl[2],{o,name:o.name});
+  const now=Date.now();for(const [k,f] of F){f.riders.sort((a,b)=>a.st-b.st);f.t=now-f.sd;if(f.t>SLEIGH.fly+3000)F.delete(k)}return F}
+function boardingFlight(F){return [...F.values()].filter(f=>f.t<0&&f.riders.length<4).sort((a,b)=>a.sd-b.sd)[0]}
+function sleighPrompt(){const b=boardingFlight(flights());return b?`Hop on! Leaving in ${Math.ceil(-b.t/1000)}s (${b.riders.length}/4)`:"Call Santa's sleigh"}
+function boardSleigh(){if(mode!=='walk')return;const now=Date.now(),b=boardingFlight(flights());
+  myFlight=b?{fid:b.fid,sd:b.sd,st:now}:{fid:Math.random().toString(36).slice(2,9),sd:now+SLEIGH.board,st:now};
+  mode='sleigh';extraP.fl=[myFlight.fid,myFlight.sd,myFlight.st];player.av.g.visible=true;lookYaw=0;lookPitch=0;
+  ['#actions','#zoom','#keyhint','#joy','#prompt'].forEach(s=>$(s).classList.add('hidden'));$('#sleighHud').classList.remove('hidden');send(true);
+  setBubble(player.av,b?'Wait for me!':'All aboard!');bellNote(1568);if(!b)toast('Santa\'s sleigh is here! Friends nearby can hop on, or tap "Take off now".')}
+function takeOffNow(){if(!myFlight||Date.now()>=myFlight.sd)return;myFlight.sd=Date.now()+1500;extraP.fl=[myFlight.fid,myFlight.sd,myFlight.st];send(true);bellNote(2093)}
+function leaveSleigh(){if(mode!=='sleigh')return;mode='walk';myFlight=null;delete extraP.fl;scene.add(player.av.g);player.av.g.scale.setScalar(1);player.av.g.rotation.set(0,0,0);player.x=SLEIGH.x+3.5;player.z=SLEIGH.z-2;player.vx=player.vz=0;
   ['#actions','#zoom','#keyhint','#joy'].forEach(s=>$(s).classList.remove('hidden'));$('#sleighHud').classList.add('hidden');setView(view);send(true)}
-$('#sleighOff').onclick=leaveSleigh;
-let sleighWasFlying=false;
-function updateSleigh(dt,T){const st=sleighState();
-  if(st.flying){const p=sleighPath.getPointAt(st.u),q=sleighPath.getPointAt((st.u+.004)%1);sleigh.position.copy(p);sleigh.lookAt(q.x,q.y,q.z);sleighDeer.forEach((d,i)=>{d.ph+=dt;const s=Math.sin(T*9+i);d.legs[0].rotation.x=d.legs[3].rotation.x=s*.7;d.legs[1].rotation.x=d.legs[2].rotation.x=-s*.7;d.g.position.y=Math.sin(T*4+i)*.15})}
-  else{sleigh.position.set(SLEIGH.x,0,SLEIGH.z+1.5);sleigh.rotation.set(0,PI/2,0);sleighDeer.forEach(d=>{d.legs.forEach(l=>l.rotation.x*=.9);d.g.position.y=0})}
-  if(mode==='sleigh'){$('#sleighTxt').textContent=st.flying?'Flying over Christmas Town!':`Taking off in ${Math.ceil(st.wait)}s`;
-    if(sleighWasFlying&&!st.flying){leaveSleigh();toast('What a ride! Come back any time.');markTask('sleigh')}}
-  sleighWasFlying=st.flying&&mode==='sleigh';
-  const rs=sleighRiders();sleigh.updateMatrixWorld(true);
-  rs.forEach((r,i)=>{const av=r.me?player.av:r.o.av;if(av.g.parent!==sleigh){sleigh.add(av.g)}av.g.scale.setScalar(.8);av.g.position.set(SEATS4[i][0],.95,SEATS4[i][1]);av.g.rotation.set(0,0,0)});
-  for(const [k,o] of others)if(o.a!=='sleigh'&&o.av.g.parent===sleigh){scene.add(o.av.g);o.av.g.scale.setScalar(1)}
-  if(st.flying&&Math.random()<dt*20){const sp=sleigh.localToWorld(new THREE.Vector3((Math.random()-.5)*2,.4,-2.2));const m=new THREE.Mesh(new THREE.OctahedronGeometry(.12),glow(0xffd27a,2.4));m.position.copy(sp);scene.add(m);SPARK.push({m,life:1.2})}
+$('#sleighOff').onclick=leaveSleigh;$('#sleighGo').onclick=takeOffNow;
+const SEATS4=[[-.55,-.6],[.55,-.6],[-.55,.8],[.55,.8]];
+function trotDeer(deer,T,dt,fly){deer.forEach((d,i)=>{if(fly){const s=Math.sin(T*9+i);d.legs[0].rotation.x=d.legs[3].rotation.x=s*.7;d.legs[1].rotation.x=d.legs[2].rotation.x=-s*.7;d.g.position.y=Math.sin(T*4+i)*.15}else{d.legs.forEach(l=>l.rotation.x*=.9);d.g.position.y=0}})}
+let mySleighMesh=null;
+function updateSleigh(dt,T){const F=flights();
+  if(myFlight&&F.has(myFlight.fid)){const f=F.get(myFlight.fid);if(f.sd<myFlight.sd)myFlight.sd=f.sd}
+  let atStop=0;const seen=new Set();
+  for(const f of [...F.values()].sort((a,b)=>a.sd-b.sd)){seen.add(f.fid);let fm=flightMeshes.get(f.fid);if(!fm){fm=makeSleigh();addTown(fm.g);flightMeshes.set(f.fid,fm)}
+    const g=fm.g;
+    if(f.t<0){g.position.set(SLEIGH.x,0,SLEIGH.z+1.5+atStop*7);g.rotation.set(0,PI/2,0);atStop++;trotDeer(fm.deer,T,dt,false)}
+    else{const u=Math.min(.9999,f.t/SLEIGH.fly),p=sleighPath.getPointAt(u),q=sleighPath.getPointAt((u+.004)%1);g.position.copy(p);g.lookAt(q.x,q.y,q.z);trotDeer(fm.deer,T,dt,true);
+      if(Math.random()<dt*20){const sp=g.localToWorld(new THREE.Vector3((Math.random()-.5)*2,.4,-2.2));const m=new THREE.Mesh(new THREE.OctahedronGeometry(.12),glow(0xffd27a,2.4));m.position.copy(sp);scene.add(m);SPARK.push({m,life:1.2})}}
+    g.updateMatrixWorld(true);
+    f.riders.forEach((r,i)=>{const av=r.me?player.av:r.o.av;if(av.g.parent!==g)g.add(av.g);av.g.visible=i<4;av.g.scale.setScalar(.8);av.g.position.set(SEATS4[i%4][0],.95,SEATS4[i%4][1]);av.g.rotation.set(0,0,0)});
+    if(myFlight&&f.fid===myFlight.fid)mySleighMesh=g}
+  for(const [fid,fm] of flightMeshes)if(!seen.has(fid)){fm.g.children.filter(c=>!c.isMesh&&!fm.deer.some(d=>d.g===c)).forEach(c=>{scene.add(c);c.scale.setScalar(1);c.rotation.set(0,0,0)});scene.remove(fm.g);flightMeshes.delete(fid)}
+  parked.g.visible=atStop===0;
+  for(const o of others.values())if(o.a!=='sleigh'&&o.av.g.parent&&o.av.g.parent.userData.isSleigh){scene.add(o.av.g);o.av.g.scale.setScalar(1);o.av.g.visible=true}
+  if(mode==='sleigh'&&myFlight){const t=Date.now()-myFlight.sd,f=F.get(myFlight.fid),n=f?f.riders.length:1;
+    $('#sleighGo').hidden=t>=0;
+    $('#sleighTxt').textContent=t<0?`Taking off in ${Math.ceil(-t/1000)}s · ${n}/4 aboard`:t<SLEIGH.fly-4000?`Flying over Christmas Town! · ${n} aboard`:'Landing...';
+    if(t>=SLEIGH.fly){leaveSleigh();toast('What a ride! Call the sleigh again any time.');markTask('sleigh')}}
   for(let i=SPARK.length-1;i>=0;i--){const s=SPARK[i];s.life-=dt;s.m.position.y-=dt*.8;s.m.scale.setScalar(Math.max(.01,s.life));if(s.life<=0){scene.remove(s.m);SPARK.splice(i,1)}}}
 const SPARK=[];
-function sleighCamera(dt){const c=sleigh.localToWorld(new THREE.Vector3(0,1.5,0));let ly=0;if(keys.has('ArrowLeft')||keys.has('KeyA'))ly=1;if(keys.has('ArrowRight')||keys.has('KeyD'))ly=-1;lookYaw=Math.max(-2.8,Math.min(2.8,lookYaw+ly*dt*1.4));
-  const back=sleigh.localToWorld(new THREE.Vector3(Math.sin(lookYaw)*-9,5,Math.cos(lookYaw)*-9));back.y=Math.max(back.y,groundAt(back.x,back.z)+2);camera.position.lerp(back,Math.min(1,dt*4));camera.lookAt(c);
+function sleighCamera(dt){const sg=mySleighMesh||parked.g;const c=sg.localToWorld(new THREE.Vector3(0,1.5,0));let ly=0;if(keys.has('ArrowLeft')||keys.has('KeyA'))ly=1;if(keys.has('ArrowRight')||keys.has('KeyD'))ly=-1;lookYaw=Math.max(-2.8,Math.min(2.8,lookYaw+ly*dt*1.4));
+  const back=sg.localToWorld(new THREE.Vector3(Math.sin(lookYaw)*-9,5,Math.cos(lookYaw)*-9));back.y=Math.max(back.y,groundAt(back.x,back.z)+2);camera.position.lerp(back,Math.min(1,dt*4));camera.lookAt(c);
   scene.fog.near=170;scene.fog.far=900;camT.set(c.x,0,c.z);snapShadow(c.x,c.z)}
 
 /* ===================== 4. group photo spot ===================== */
@@ -3401,7 +3420,7 @@ function findPerson(key){const o=others.get(key);$('#who').classList.remove('on'
   if(o.inShop){const name=SHOP_KEYS[Math.round((o.tx+200)/40)],it=interact.find(i=>i.type==='shop'&&i.name===name);if(it){dest=it.pos;then=()=>enterShop(name);msg=`${o.name} is inside the ${name}`}}
   else if(o.a==='wheel'){dest=interact.find(i=>i.type==='wheel').pos;msg=`${o.name} is on the ferris wheel. Wave up at them!`}
   else if(o.a==='ski'){dest=interact.find(i=>i.type==='ski').pos;msg=`${o.name} is skiing. Look for the pink light on the slope!`}
-  else if(o.a==='sleigh'){dest=interact.find(i=>i.type==='sleigh').pos;msg=`${o.name} is on Santa's sleigh. It lands here!`}
+  else if(o.a==='sleigh'){dest=interact.find(i=>i.type==='sleigh').pos;msg=`${o.name} is on Santa's sleigh. It lands here, or call your own!`}
   else{const tx=o.tx??o.x,tz=o.tz??o.z;for(let r=1.8;r<8&&!dest;r+=1)for(let k=0;k<12;k++){const a=k/12*PI*2+Math.atan2(player.x-tx,player.z-tz);const x=tx+Math.sin(a)*r,z=tz+Math.cos(a)*r;if(valid(x,z)){dest={x,z};break}}if(!dest)dest={x:tx,z:tz}}
   const face=()=>{player.ry=Math.atan2((o.tx??o.x)-player.x,(o.tz??o.z)-player.z);camYaw=camYawWant=player.ry+PI};
   const arrive=()=>{face();toast(msg);if(!then){myEmote=1;myEmoteT=Date.now();setBubble(player.av,`Hi ${o.name}!`)}send(true);then&&setTimeout(then,300)};
@@ -3433,7 +3452,7 @@ renderer.setAnimationLoop(()=>{
     updateBuild(dt);
     updatePrompt();send(false);
   }
-  for(const o of others.values()){if(o.a==='sleigh'&&o.av.g.parent===sleigh){animateAvatar(o.av,dt,false,now);continue}const k=Math.min(1,dt*10);if(Math.hypot(o.tx-o.x,o.tz-o.z)>30){o.x=o.tx;o.z=o.tz}o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;let d=o.tr-o.ry;d=Math.atan2(Math.sin(d),Math.cos(d));o.ry+=d*k;o.av.g.position.set(o.x,o.y||0,o.z);o.av.g.rotation.y=o.ry;animateAvatar(o.av,dt,o.m,now)}
+  for(const o of others.values()){if(o.a==='sleigh'&&o.av.g.parent&&o.av.g.parent.userData.isSleigh){animateAvatar(o.av,dt,false,now);continue}const k=Math.min(1,dt*10);if(Math.hypot(o.tx-o.x,o.tz-o.z)>30){o.x=o.tx;o.z=o.tz}o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;let d=o.tr-o.ry;d=Math.atan2(Math.sin(d),Math.cos(d));o.ry+=d*k;o.av.g.position.set(o.x,o.y||0,o.z);o.av.g.rotation.y=o.ry;animateAvatar(o.av,dt,o.m,now)}
   updateLiftRiders(now);updateSleigh(dt,T);checkPhoto();updateBeams();
   if(photoWant)grabPhoto();updateBalls(dt);updateTrain(dt);updateDeer(dt);updateRolling(dt);updateCamera(dt,T);composer.render();
 });
