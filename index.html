@@ -113,6 +113,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div class="hud modehud hidden" id="rideHud"><span>Ferris wheel · arrows or drag to look around</span><button id="rideView" class="alt">View: My eyes</button><button id="rideExit">Get off</button></div>
 <div class="hud modehud hidden" id="skiHud"><span id="skiStats">0 presents · 0.0s</span><button class="alt" id="liftView" hidden>View: Outside the cabin</button><button class="alt" id="liftSkip" hidden>Skip to the top</button><button class="alt" id="skiTrick">Spin trick</button><button class="alt" id="skiRestart">Try again</button><button id="skiExit">Leave the slope</button></div>
 <div id="skiPop" aria-live="polite"></div>
+<div class="hud modehud hidden" id="hsHud"><span id="hsTxt">Hide and seek</span><button id="hsFound" hidden>Found!</button><button class="alt" id="hsQuit">Leave</button></div>
+<div id="hsCover" class="hidden" aria-live="polite"><div><p>You are the seeker!</p><b id="hsCount">40</b><p>Eyes closed... no peeking!</p></div></div>
 <div class="hud modehud hidden" id="sleighHud"><span id="sleighTxt">All aboard!</span><button id="sleighGo">Take off now</button><button class="alt" id="sleighOff">Get off</button></div>
 <button class="hud steer" id="sl" aria-label="Steer left">&#8249;</button><button class="hud steer" id="sr" aria-label="Steer right">&#8250;</button>
 <div class="hud hidden" id="count"></div>
@@ -422,6 +424,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .playlist button:hover{background:#fff0f5}.playlist .pe{font-size:24px;line-height:1;flex:none;width:30px;text-align:center}.playlist b{display:block;font-size:15px}.playlist small{display:block;color:#8c5a6b;font-size:12.5px;line-height:1.35;margin-top:2px}
 .pin.play i{background:#f06f8f;box-shadow:0 0 0 3px #ffd3e0}
 .mapcard{max-height:92vh;overflow:auto}
+#hsCover{position:fixed;inset:0;z-index:40;background:radial-gradient(circle,#4a3a6a,#231a33);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fraunces,serif}#hsCover.hidden{display:none}#hsCover b{display:block;font-size:120px;line-height:1.1}#hsCover p{font-size:22px;margin:6px}
+#hsHud{z-index:41}#hsFound{background:#f06f8f!important;color:#fff!important;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.08)}}
+@media(max-width:640px){#hsHud span{display:inline;font-size:13px}}
 </style>
 <div id="fade"></div>
 <div class="scene2d" id="advScene" role="dialog" aria-modal="true" aria-label="The Advent House">
@@ -1351,6 +1356,7 @@ function tap(cx,cy){
     walkTo(p.x,p.z,null)}
 }
 function goPlace(k){
+  if(typeof hsPlaying==='function'&&hsPlaying()&&k!=='hs'){closeMap();toast('No teleporting during hide and seek. Walk!');return}
   closeModal();$('#go').classList.remove('on');$('#say').classList.remove('on');
   const it=interact.find(i=>i.type===k||i.name===k),dest=k==='rink'?{x:RINK.x,z:RINK.z+RINK.r+1.2}:it&&it.pos;if(!dest)return;
   const fd=$('#fade');fd.classList.add('on');
@@ -1385,7 +1391,10 @@ else if(it.type==='advent')enterAdvent();
   else if(it.type==='door')leaveShop();
   else if(it.type==='seat')sitDown(it);
   else if(it.type==='photo')openPhoto();
+  else if(hsPlaying()&&['sleigh','wheel','ski'].includes(it.type))toast('Rides are closed during hide and seek!');
   else if(it.type==='sleigh')boardSleigh();
+  else if(it.type==='hs')openHS();
+  else if(it.type==='photowall')openWall();
   else if(it.type==='carol')openCarol();
   else if(it.type==='stand')standUp();
   else if(it.type==='snowpark'){setBubble(player.av,'Snowball fight!');toast('Press R to start rolling a snowball, walk to make it bigger, press R to let go. Stack three, biggest at the bottom. G throws a snowball.')}
@@ -1394,7 +1403,7 @@ else if(it.type==='advent')enterAdvent();
   else if(it.type==='market'){setBubble(player.av,'Ooh, the market!');toast('Welcome to the Christmas market. Walk up to any stall to see what it sells.')}
 }
 const promptEl=$('#prompt');promptEl.onclick=()=>near&&openThing(near);
-const PROMPT={stall:it=>`Buy at the ${it.name} stall`,tree:()=>'Hang a note on the tree',market:()=>'Look around the market',mail:()=>'Read your letter',advent:()=>'Enter the Advent House',wheel:()=>'Ride the ferris wheel',ski:()=>'Go skiing',shop:it=>`Go inside the ${it.name}`,act:it=>it.label,door:()=>'Leave the shop',seat:()=>'Sit down',stand:()=>'Stand up',photo:()=>'Take a group photo',sleigh:()=>sleighPrompt(),carol:()=>'Play at the carol corner',snowpark:()=>''};
+const PROMPT={stall:it=>`Buy at the ${it.name} stall`,tree:()=>'Hang a note on the tree',market:()=>'Look around the market',mail:()=>'Read your letter',advent:()=>'Enter the Advent House',wheel:()=>'Ride the ferris wheel',ski:()=>'Go skiing',shop:it=>`Go inside the ${it.name}`,act:it=>it.label,door:()=>'Leave the shop',seat:()=>'Sit down',stand:()=>'Stand up',photo:()=>'Take a group photo',photowall:()=>'Look at the photo wall',hs:()=>hsJoined?'Your hide and seek game':'Play hide and seek',sleigh:()=>sleighPrompt(),carol:()=>'Play at the carol corner',snowpark:()=>''};
 function updatePrompt(){
   let best=null,bd=3.2*3.2;if(player.sit){best={type:'stand',pos:new THREE.Vector3(player.x,0,player.z)}}else if(mode==='shop'&&!path&&curRoom){bd=1.6*1.6;for(const it of curRoom.stations){const d=(it.pos.x-player.x)**2+(it.pos.z-player.z)**2;if(d<bd){bd=d;best=it}}}else if(mode==='walk'&&!path)for(const it of interact){const d=(it.pos.x-player.x)**2+(it.pos.z-player.z)**2;if(d<bd){bd=d;best=it}}
   if(best!==near){near=best;if(!near)promptEl.classList.remove('on');else{promptEl.innerHTML=esc(PROMPT[near.type](near))+(isTouch?'':'<kbd>F</kbd>');promptEl.classList.add('on')}}
@@ -1719,7 +1728,7 @@ async function connect(adapter){
       const key=p.peer||p.account;if(live.has(key))continue;live.add(key);try{
       let o=others.get(key);const col=/^#[0-9a-f]{6}$/i.test(pr.c)?pr.c:'#8ab4ff';
       if(!o){o={av:makeAvatar(col,n,false,key),x:pr.x,z:pr.z,ry:pr.r||0,et:pr.t,name:n,a:''};others.set(key,o);if(joined)toast(`${n} walked into town`)}
-      o.account=p.account||p.peer;o.fl=pr.a==='sleigh'&&Array.isArray(pr.fl)&&pr.fl.length===3&&typeof pr.fl[0]==='string'&&Number.isFinite(pr.fl[1])&&Number.isFinite(pr.fl[2])?[pr.fl[0].slice(0,12),pr.fl[1],pr.fl[2]]:null;const tm=pr.tm==='p'||pr.tm==='m'?pr.tm:'';if(tm!==o.tm){o.tm=tm;dressTeam(o.av,tm)}
+      o.account=p.account||p.peer;o.fl=pr.a==='sleigh'&&Array.isArray(pr.fl)&&pr.fl.length===3&&typeof pr.fl[0]==='string'&&Number.isFinite(pr.fl[1])&&Number.isFinite(pr.fl[2])?[pr.fl[0].slice(0,12),pr.fl[1],pr.fl[2]]:null;o.hid=typeof pr.hid==='string'?pr.hid.slice(0,12):'';o.hf=Array.isArray(pr.hf)?pr.hf.filter(x=>typeof x==='string').slice(0,40):[];o.hs=pr.hs&&typeof pr.hs==='object'&&typeof pr.hs.g==='string'?{g:pr.hs.g.slice(0,12),h:!!pr.hs.h,st:pr.hs.st==='play'?'play':'lobby',t0:+pr.hs.t0||0,sk:String(pr.hs.sk||'').slice(0,12),pl:Array.isArray(pr.hs.pl)?pr.hs.pl.filter(x=>typeof x==='string').slice(0,40):[]}:null;const tm=pr.tm==='p'||pr.tm==='m'?pr.tm:'';if(tm!==o.tm){o.tm=tm;dressTeam(o.av,tm)}
       o.rc=Array.isArray(pr.rc)&&pr.rc.length===2&&pr.rc.every(Number.isFinite)?pr.rc:null;o.ph=Number.isFinite(pr.ph)?pr.ph:0;
       if(Array.isArray(pr.nt)&&pr.nt[0]!==o.ntSeq){const first=o.ntSeq===undefined;o.ntSeq=pr.nt[0];if(!first)hearNote({u:o.name,k:pr.nt[1]==='bell'?'bell':'piano',n:String(pr.nt[2]).slice(0,4),x:o.x,z:o.z})}if(typeof pr.o==='string'&&pr.o!==o.of){o.of=pr.o;dressAvatar(o.av,parseOutfit(pr.o))}
       o.tx=Math.max(-260,Math.min(260,pr.x));o.tz=Math.max(SKI.zt-12,Math.min(240,pr.z));o.inShop=o.tz>150;o.tr=+pr.r||0;o.m=!!pr.m;
@@ -1751,7 +1760,7 @@ function send(force){
 function renderWho(){
   const list=[{n:player.name,c:player.color,me:1,a:mode==='walk'?'':mode},...[...others.entries()].map(([k,o])=>({k,n:o.name,c:'#'+o.av.coat.color.getHexString(),a:o.a,shop:o.inShop}))];
   $('#onlineTxt').textContent=liveStatus||list.length+' online';
-  const w=$('#who');w.textContent='';const hd=document.createElement('p');hd.className='whohd';hd.textContent=list.length>1?'Tap someone to go find them':'Nobody else is here right now';w.append(hd);for(const p of list){const d=document.createElement(p.me?'div':'button');d.setAttribute('role','listitem');if(!p.me){d.type='button';d.className='findp';d.onclick=()=>findPerson(p.k);d.setAttribute('aria-label','Find '+p.n)}const i=document.createElement('i');i.style.background=p.c;d.append(i,document.createTextNode(p.n+(p.me?' (you)':'')));if(p.a||p.shop){const em=document.createElement('em');em.textContent=p.shop?'in a shop':ACT[p.a];d.append(em)}if(!p.me){const f=document.createElement('b');f.className='fgo';f.textContent='Find';d.append(f)}w.appendChild(d)}
+  const w=$('#who');w.textContent='';const hd=document.createElement('p');hd.className='whohd';hd.textContent=typeof hsPlaying==='function'&&hsPlaying()?'Hide and seek is on: Find is switched off':list.length>1?'Tap someone to go find them':'Nobody else is here right now';w.append(hd);for(const p of list){const d=document.createElement(p.me?'div':'button');d.setAttribute('role','listitem');if(!p.me){d.type='button';d.className='findp';d.onclick=()=>findPerson(p.k);d.setAttribute('aria-label','Find '+p.n)}const i=document.createElement('i');i.style.background=p.c;d.append(i,document.createTextNode(p.n+(p.me?' (you)':'')));if(p.a||p.shop){const em=document.createElement('em');em.textContent=p.shop?'in a shop':ACT[p.a];d.append(em)}if(!p.me){const f=document.createElement('b');f.className='fgo';const off=typeof hsPlaying==='function'&&hsPlaying();f.textContent=off?'Off':'Find';if(off){f.style.background='#d9c3cb';d.title='Find is off during hide and seek'}d.append(f)}w.appendChild(d)}
   if(directoryError){const note=document.createElement('p');note.textContent=directoryError;w.append(note)}
   if(me){const button=document.createElement('button');button.type='button';button.textContent='Sign out';button.onclick=async()=>{await sb.auth.signOut();location.reload()};w.append(button)}
 
@@ -1841,7 +1850,7 @@ $('#joinForm').addEventListener('submit',e=>{
   player.name=n;store.set('xv-me',{n,c:player.color});walkIn();
 });
 
-window.__t={findPerson,connect,get others(){return others},boardSleigh,leaveSleigh,openPhoto,openCarol,openScores,openSanta,get flights(){return flights()},takeOffNow,openWardrobe,dressAvatar,get myOutfit(){return myOutfit},get ski(){return ski},setLook(a,p){lookYaw=a;lookPitch=p},markTask,openEditor,get tasksDone(){return tasksDone},renderTask,showItem,rollToggle,letGo,sitDown,standUp,get piles(){return piles},get deer(){return DEER.length},get liftView(){return liftView},openShopAct,closeShopAct,myThrow,buildSnowman,openBag,stowHeld,get bag(){return bag},get mode(){return mode},get snowmen(){return snowmen.length},get curRoom(){return curRoom},get dbg(){return camBlock.length+'/'+obstacles.filter(o=>o.box).length},get cam(){return [camera.position.x,camera.position.y,camera.position.z,camDist,thirdD,view,camPitch]},get camBlock(){return camBlock},liftDone,enterShop,leaveShop,openAct,setRideView,openMap,openStall,openTree,get held(){return held},useHeld,startFirstVisit,setView,setNight,openGuide,get camYaw(){return camYaw},walkTo,findPath,get player(){return player},goPlace,enterAdvent,showItem,openLetter,startRide,endRide,startSki,endSki,get ski(){return ski}};
+window.__t={get HS(){return HS},valid,fillWall,openHS,updateHS,get myHid(){return myHid},hsPlaying:()=>hsPlaying(),findPerson,connect,get others(){return others},boardSleigh,leaveSleigh,openPhoto,openCarol,openScores,openSanta,get flights(){return flights()},takeOffNow,openWardrobe,dressAvatar,get myOutfit(){return myOutfit},get ski(){return ski},setLook(a,p){lookYaw=a;lookPitch=p},markTask,openEditor,get tasksDone(){return tasksDone},renderTask,showItem,rollToggle,letGo,sitDown,standUp,get piles(){return piles},get deer(){return DEER.length},get liftView(){return liftView},openShopAct,closeShopAct,myThrow,buildSnowman,openBag,stowHeld,get bag(){return bag},get mode(){return mode},get snowmen(){return snowmen.length},get curRoom(){return curRoom},get dbg(){return camBlock.length+'/'+obstacles.filter(o=>o.box).length},get cam(){return [camera.position.x,camera.position.y,camera.position.z,camDist,thirdD,view,camPitch]},get camBlock(){return camBlock},liftDone,enterShop,leaveShop,openAct,setRideView,openMap,openStall,openTree,get held(){return held},useHeld,startFirstVisit,setView,setNight,openGuide,get camYaw(){return camYaw},walkTo,findPath,get player(){return player},goPlace,enterAdvent,showItem,openLetter,startRide,endRide,startSki,endSki,get ski(){return ski}};
 /* ---------------- day and night ---------------- */
 let night=false;
 const starPts=(()=>{const sp=[];for(let i=0;i<1000;i++){const a=Math.random()*PI*2,e=.12+Math.random()*1.3,r=400;sp.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}
@@ -1994,15 +2003,16 @@ function drawMap(){
   if(joined){const me=document.createElement('span');me.className='me';me.style.left=mx(player.x)/1.6+'%';me.style.top=mz(player.z)/1.28+'%';me.title='You are here';box.appendChild(me)}
 }
 let mapFirst=false;
-const PLAY_PINS=()=>[['sleigh',"Santa's sleigh",SLEIGH.x,SLEIGH.z],['photo','Photo spot',PHOTO.x,PHOTO.z],['carol','Carol corner',CAROL.x,CAROL.z]];
+const PLAY_PINS=()=>[['photowall','Photo wall',PWALL.x,PWALL.z],['hs','Hide and seek',HS.x,HS.z],['sleigh',"Santa's sleigh",SLEIGH.x,SLEIGH.z],['photo','Photo spot',PHOTO.x,PHOTO.z],['carol','Carol corner',CAROL.x,CAROL.z]];
 const PLAY=[
- {e:'🛷',n:"Santa's sleigh",d:'Call it any time. Ride alone or with up to 4 people, flying over the whole town.',go:()=>goPlace('sleigh')},
- {e:'📸',n:'Group photo',d:'Stand in the pink ring by the giant tree, start the countdown, everyone gets the photo.',go:()=>goPlace('photo')},
+ {e:'🛷',n:"Santa's sleigh",d:'Call it any time and it leaves in seconds. Ride alone or with up to 4 people.',go:()=>goPlace('sleigh')},
+ {e:'📸',n:'Group photo',d:'Stand in the pink ring by the giant tree and start the countdown. Hang your photo on the photo wall next to it.',go:()=>goPlace('photo')},
  {e:'🎹',n:'Carol corner',d:'One plays Jingle Bells on the piano, one rings the bells. Play together for a duet!',go:()=>goPlace('carol')},
  {e:'⛷️',n:'Ski race',d:'Ride the gondola up and race down with friends. Live places and race results.',go:()=>goPlace('ski')},
  {e:'❄️',n:'Snowball fight',d:'Join Team Pink or Team Mint and throw with G. Daily champion board.',go:()=>openScores()},
  {e:'🎁',n:'Secret Santa',d:'Get a secret person to send presents to. Names revealed on Christmas Day.',go:()=>openSanta()},
  {e:'🎡',n:'Ferris wheel',d:'Ride up high and see the whole town. Beautiful at night.',go:()=>goPlace('wheel')},
+ {e:'🙈',n:'Hide and seek',d:'Make a group, one person seeks, everyone else hides anywhere in town. Find is off while you play.',go:()=>{closeMap();openHS()}},
  {e:'👋',n:'Find someone',d:'See who is online and go straight to them.',go:()=>{const on=$('#who').classList.add('on');$('#online').setAttribute('aria-expanded',true)}}];
 function openMap(first){mapFirst=!!first;drawMap();$('#mapGo').textContent=first?'Start exploring':'Close map';$('#mapView').classList.add('on');setTimeout(()=>$('#mapX').focus(),0)}
 function closeMap(){$('#mapView').classList.remove('on')}
@@ -3276,7 +3286,7 @@ extraP.tm=myTeam;
 $('#sbScores').onclick=()=>{$('#snowMenu').classList.remove('on');openScores()};
 
 /* ===================== 3. Santa's sleigh ride: call it any time ===================== */
-const SLEIGH={x:PARK.x,z:PARK.z,fly:58000,board:10000};
+const SLEIGH={x:PARK.x,z:PARK.z,fly:32000,board:6000};
 const sleighPath=(()=>{const pts=[[0,1.2,0],[10,4,-6],[30,18,-20],[60,30,-10],[90,34,25],[95,36,70],[70,32,105],[30,28,110],[0,26,85],[-10,24,50],[-5,14,20],[-2,5,6]].map(([dx,y,dz])=>new THREE.Vector3(SLEIGH.x+dx,y,SLEIGH.z+dz-30));
   pts[0].set(SLEIGH.x,1.2,SLEIGH.z);pts[pts.length-1].set(SLEIGH.x-1,3,SLEIGH.z+4);return new THREE.CatmullRomCurve3(pts,true,'centripetal')})();
 function makeSleigh(){const g=new THREE.Group();g.userData.isSleigh=true;const deer=[];
@@ -3365,9 +3375,28 @@ function grabPhoto(){photoWant=false;photoCam.aspect=4/3;photoCam.updateProjecti
     if(sb&&me){const blob=await (await fetch(url)).blob();const path=`${me.id}/${crypto.randomUUID()}.jpg`;const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
       const pub=sb.storage.from('photos').getPublicUrl(path).data.publicUrl;const r=await sb.from('group_photos').insert({url:pub,user_id:me.id});if(r.error)throw r.error}
     else{const small=document.createElement('canvas');small.width=480;small.height=Math.round(480*c.height/c.width);small.getContext('2d').drawImage(c,0,0,small.width,small.height);const w=store.get('xv-photos',[]);w.unshift(small.toDataURL('image/jpeg',.7));store.set('xv-photos',w.slice(0,6))}
-    msg.textContent='It is on the photo wall!'}catch(e){msg.textContent='Could not hang it up: '+e.message}}}
+    msg.textContent='It is on the photo wall, just north of the photo spot!';fillWall()}catch(e){msg.textContent='Could not hang it up: '+e.message}}}
 async function openWall(){let list=[];if(sb&&me){const {data}=await sb.from('group_photos').select('url,created_at').order('created_at',{ascending:false}).limit(24);list=(data||[]).map(r=>r.url)}else list=store.get('xv-photos',[]);
   mBody.innerHTML=`<p class="ey">Photo spot</p><h2 id="mTitle">Photo wall</h2>${list.length?`<div class="wall">${list.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Group photo"></a>`).join('')}</div>`:'<p>No photos yet. Take the first one!</p>'}`;openModal()}
+
+/* ---------- the real photo wall in town ---------- */
+const PWALL={x:-11,z:28};
+const wallFrames=[];
+{const g=new THREE.Group();g.position.set(PWALL.x,0,PWALL.z);g.rotation.y=PI/2;addTown(g);
+  const board=new THREE.Mesh(rbox(6.4,4.2,.3,.12),M(0xf4a7b9));board.position.y=2.6;g.add(board);
+  for(const s of[-1,1]){const p=new THREE.Mesh(rbox(.3,4.6,.3,.08),M(0xfffaf7));p.position.set(s*3.3,2.3,0);g.add(p);const b=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),glow(0xffd7b0,2));b.position.set(s*3.3,4.75,0);g.add(b)}
+  const t=canvasTex(512,96,(c,w,h)=>{c.fillStyle='#fffafb';rr(c,0,0,w,h,20);c.fill();c.fillStyle='#e0708f';c.font='700 46px Fraunces, serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Our photo wall',w/2,h/2+3)});
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(3,.56),new THREE.MeshStandardMaterial({map:t}));sg.position.set(0,5.05,.05);g.add(sg);
+  const empty=canvasTex(256,192,(c,w,h)=>{c.fillStyle='#fff4f7';c.fillRect(0,0,w,h);c.fillStyle='#d9a3b4';c.font='600 22px Nunito, sans-serif';c.textAlign='center';c.fillText('your photo here',w/2,h/2+8)});
+  for(let i=0;i<6;i++){const x=-2.05+(i%3)*2.05,y=3.55-Math.floor(i/3)*1.75;
+    const fr=new THREE.Mesh(box(1.8,1.4,.08),M(0xfffaf7));fr.position.set(x,y,.18);g.add(fr);
+    const ph=new THREE.Mesh(new THREE.PlaneGeometry(1.62,1.22),new THREE.MeshBasicMaterial({map:empty}));ph.position.set(x,y,.23);g.add(ph);wallFrames.push(ph)}
+  for(let k=-2;k<=2;k++)obstacles.push({x:PWALL.x,z:PWALL.z+k*1.4,r:.45});
+  interact.push({type:'photowall',pos:new THREE.Vector3(PWALL.x+1.8,0,PWALL.z)})}
+const wallLoader=new THREE.TextureLoader();wallLoader.setCrossOrigin('anonymous');
+async function photoList(){if(sb&&me){const {data}=await sb.from('group_photos').select('url,created_at').order('created_at',{ascending:false}).limit(24);return (data||[]).map(r=>r.url)}return store.get('xv-photos',[])}
+async function fillWall(){try{const list=(await photoList()).slice(0,6);list.forEach((u,i)=>wallLoader.load(u,tx=>{tx.colorSpace=THREE.SRGBColorSpace;const old=wallFrames[i].material.map;wallFrames[i].material.map=tx;wallFrames[i].material.needsUpdate=true}))}catch(e){}}
+setTimeout(fillWall,4000);setInterval(()=>{if(joined)fillWall()},60000);
 
 /* ===================== 5. ski race together ===================== */
 let raceHeat=0,raceFinish=0;
@@ -3409,11 +3438,86 @@ function openCarol(){
 /* ===================== ski: always a way to try again ===================== */
 $('#skiRestart').onclick=()=>{if(!ski)return;closeModal();startSki.again=true;startSki()};
 
+/* ===================== hide and seek ===================== */
+const HS={x:-12.5,z:1,hide:40000,seek:180000,reach:3.5};
+const myHid=Math.random().toString(36).slice(2,10);extraP.hid=myHid;
+{const g=new THREE.Group();g.position.set(HS.x-1.4,0,HS.z);addTown(g);const pm=new THREE.Mesh(rbox(.3,3,.3,.08),M(0xc6dcf5));pm.position.y=1.5;g.add(pm);
+  const t=canvasTex(512,160,(c,w,h)=>{c.fillStyle='#fffafb';rr(c,0,0,w,h,24);c.fill();c.fillStyle='#6a8fc8';c.font='700 50px Fraunces, serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Hide and Seek',w/2,h/2-18);c.fillStyle='#8c5a6b';c.font='600 30px Nunito, sans-serif';c.fillText('Start a game here',w/2,h/2+32)});
+  const bd=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.82),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide}));bd.position.set(0,3.2,0);bd.rotation.y=PI/2;g.add(bd);
+  obstacles.push({x:HS.x-1.4,z:HS.z,r:.4});interact.push({type:'hs',pos:new THREE.Vector3(HS.x,0,HS.z+1)})}
+let hsHost=null;// my game when I host: {g,st,t0,sk,pl}
+let hsJoined=null;// game id I am in (host or guest)
+let hsFound=[];// hids I found (seeker)
+let hsLastGame=null,hsGone=0,hsResultShown='';
+const byHid=()=>{const m=new Map();for(const [k,o] of others)if(o.hid)m.set(o.hid,o);return m};
+function hsGame(){if(!hsJoined)return null;if(hsHost&&hsHost.g===hsJoined)return {...hsHost,host:myHid};for(const o of others.values())if(o.hs&&o.hs.h&&o.hs.g===hsJoined)return {...o.hs,host:o.hid};return null}
+function hsMembers(gid){const list=[];if(hsJoined===gid)list.push({hid:myHid,name:player.name,me:true});for(const o of others.values())if(o.hs&&o.hs.g===gid&&o.hid)list.push({hid:o.hid,name:o.name,o});return list}
+function hsPhase(g){if(!g||g.st!=='play')return g?'lobby':null;const t=Date.now()-g.t0;return t<HS.hide?'hide':t<HS.hide+HS.seek?'seek':'over'}
+function hsPlaying(){if(!hsJoined)return false;const g=hsGame(),p=hsPhase(g);return (p==='hide'||p==='seek')&&g.pl.includes(myHid)}
+function hsPush(){if(hsHost)extraP.hs={g:hsHost.g,h:1,st:hsHost.st,t0:hsHost.t0||0,sk:hsHost.sk||'',pl:hsHost.pl||[]};else if(hsJoined)extraP.hs={g:hsJoined};else delete extraP.hs;extraP.hf=hsFound;send(true)}
+function hsLeave(){hsHost=null;hsJoined=null;hsFound=[];hsPush();$('#hsHud').classList.add('hidden');$('#hsCover').classList.add('hidden');showAllLabels();renderWho()}
+function showAllLabels(){for(const o of others.values())o.av.label.visible=true}
+function openHS(){const g=hsGame();
+  const wrap=h=>{mBody.innerHTML=`<p class="ey">Hide and seek</p><h2 id="mTitle">Hide and seek</h2>${h}`;openModal()};
+  if(!g||hsPhase(g)==='over'){if(hsJoined&&!g)hsLeave();
+    const lobbies=[];for(const o of others.values())if(o.hs&&o.hs.h&&o.hs.st==='lobby')lobbies.push(o);
+    wrap(`<p>One person is the seeker. Everyone else gets 40 seconds to hide anywhere in town, even inside a shop. Then the seeker has 3 minutes to find them all. While you play, Find, teleports and name tags are switched off.</p>
+${lobbies.length?`<div class="menu">${lobbies.map(o=>`<button class="mi" data-j="${esc(o.hs.g)}"><span class="fi" style="background:#c6dcf5"></span><span><b>Join ${esc(o.name)}'s game</b><small>${hsMembers(o.hs.g).length} in the group so far</small></span></button>`).join('')}</div>`:''}
+<button class="pbtn" id="hsNew">Start a new game</button>`);
+    mBody.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{hsJoined=b.dataset.j;hsFound=[];hsPush();chime(1568);openHS()});
+    $('#hsNew').onclick=()=>{const gid=Math.random().toString(36).slice(2,9);hsHost={g:gid,st:'lobby'};hsJoined=gid;hsFound=[];hsPush();toast('Game made! Tell everyone to tap Hide and Seek on the map to join.');openHS()};return}
+  const mem=hsMembers(g.g),host=!!hsHost;
+  if(hsPhase(g)==='lobby'){wrap(`<p>Your group (${mem.length}):</p><ol class="board">${mem.map(m=>`<li><span>${esc(m.name)}${m.me?' (you)':''}</span>${m.hid===g.host?'<b>host</b>':''}</li>`).join('')}</ol>
+${host?`<p class="ap">Wait for everyone to join, then start. One seeker is picked at random.</p><button class="pbtn" id="hsStart" ${mem.length<2?'disabled':''}>${mem.length<2?'Need at least 2 people':`Start the game (${mem.length} players)`}</button>`:'<p class="ap">Waiting for the host to start...</p>'}
+<button class="pbtn alt" id="hsOut">Leave the group</button>`);
+    if($('#hsStart'))$('#hsStart').onclick=()=>{const m=hsMembers(g.g);if(m.length<2)return;const sk=m[Math.floor(Math.random()*m.length)].hid;hsHost={...hsHost,st:'play',t0:Date.now()+2500,sk,pl:m.map(x=>x.hid)};hsPush();closeModal()};
+    $('#hsOut').onclick=()=>{hsLeave();closeModal()};return}
+  wrap(`<p>The game is on! Use the bar at the top.</p><button class="pbtn alt" id="hsOut">Leave the game</button>`);$('#hsOut').onclick=()=>{hsLeave();closeModal()}}
+let hsWasPhase=null;
+function updateHS(){
+  if(!hsJoined){hsWasPhase=null;return}
+  const g=hsGame();
+  if(!g){hsGone+=1;if(hsGone>180){toast('The hide and seek game ended (the host left).');hsLeave()}return}hsGone=0;
+  const ph=hsPhase(g);if(ph==='lobby'){if(hsWasPhase&&hsWasPhase!=='lobby'){showAllLabels()}hsWasPhase='lobby';$('#hsHud').classList.add('hidden');return}
+  if(!g.pl.includes(myHid)){return}
+  const H=byHid(),now=Date.now(),seekerMe=g.sk===myHid,seeker=seekerMe?null:H.get(g.sk);
+  if(!seekerMe&&!seeker&&ph!=='over'){toast('The seeker left, game over.');if(hsHost){hsHost={g:hsHost.g,st:'lobby'};hsPush()}return}
+  const found=seekerMe?hsFound:(seeker&&seeker.hf)||[],hiders=g.pl.filter(h=>h!==g.sk),left=hiders.filter(h=>!found.includes(h));
+  // game starts: everyone meets at the hide and seek sign
+  if(hsWasPhase!=='hide'&&hsWasPhase!=='seek'&&ph==='hide'){closeModal();if(mode!=='walk'){if(mode==='sleigh')leaveSleigh()}player.x=HS.x+(Math.random()-.5)*3;player.z=HS.z+2+Math.random()*2;player.vx=player.vz=0;path=null;hsFound=[];hsResultShown='';hsPush();
+    toast(seekerMe?'You are the SEEKER! Close your eyes and count...':`${seeker?seeker.name:'Someone'} is the seeker. Run and hide!`);bellNote(1568)}
+  hsWasPhase=ph;
+  // name tags off for everyone in the game, except people already found
+  for(const [hid,o] of H)if(g.pl.includes(hid))o.av.label.visible=ph==='over'||found.includes(hid)||hid===g.sk;
+  const hud=$('#hsHud'),txt=$('#hsTxt'),fb=$('#hsFound');hud.classList.remove('hidden');
+  const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  if(ph==='hide'){const t=HS.hide-(now-g.t0);txt.textContent=seekerMe?`Counting... ${Math.ceil(t/1000)}`:`Hide! Seeker comes in ${Math.ceil(t/1000)}s`;fb.hidden=true;
+    if(seekerMe){$('#hsCover').classList.remove('hidden');$('#hsCount').textContent=Math.max(0,Math.ceil(t/1000));player.x=HS.x;player.z=HS.z+2.5;player.vx=player.vz=0;path=null}}
+  else $('#hsCover').classList.add('hidden');
+  if(ph==='seek'){if(hsWasPhase==='hide'&&seekerMe)bellNote(2093);
+    if(left.length===0){if(hsHost){hsHost={...hsHost,t0:now-HS.hide-HS.seek-1};hsPush()}}
+    const t=HS.hide+HS.seek-(now-g.t0);
+    txt.textContent=seekerMe?`Seek! ${mmss(t)} · found ${found.length}/${hiders.length}`:found.includes(myHid)?`You were found! ${found.length}/${hiders.length} found · ${mmss(t)}`:`Stay hidden! ${mmss(t)} · ${left.length} still hiding`;
+    if(!seekerMe&&found.includes(myHid)&&!updateHS.toldFound){updateHS.toldFound=1;toast('You were found!');setBubble(player.av,'Aww, you found me!')}
+    if(seekerMe){let best=null,bd=HS.reach;for(const h of left){const o=H.get(h);if(!o)continue;const d=Math.hypot(o.x-player.x,o.z-player.z);if(d<bd&&(o.inShop===(mode==='shop'))){bd=d;best={h,o}}}
+      fb.hidden=!best;if(best){fb.textContent=`Found ${best.o.name}!`;fb.onclick=()=>{if(!hsFound.includes(best.h)){hsFound.push(best.h);hsPush();chime(2093);setBubble(player.av,`Found you, ${best.o.name}!`)}}}}
+    else fb.hidden=true}
+  if(ph==='over'||(ph==='seek'&&left.length===0)){fb.hidden=true;const key=g.g+':'+g.t0;if(hsResultShown!==key){hsResultShown=key;updateHS.toldFound=0;showAllLabels();
+      const sn=seekerMe?player.name:(seeker?seeker.name:'The seeker'),win=left.length===0;const nm=h=>h===myHid?player.name:(H.get(h)?.name||'Someone');
+      mBody.innerHTML=`<p class="ey">Hide and seek</p><h2 id="mTitle">${win?`${esc(sn)} found everyone!`:'The hiders win!'}</h2>
+${left.length?`<p>Never found: <b>${left.map(h=>esc(nm(h))).join(', ')}</b></p>`:''}${found.length?`<p class="ap">Found: ${found.map(h=>esc(nm(h))).join(', ')}</p>`:''}
+<div class="btnrow">${hsHost?'<button class="pbtn" id="hsAgain">Play again</button>':''}<button class="pbtn alt" id="hsBye">Leave the game</button></div>`;openModal();chime(win?2093:1568);
+      if(hsHost){hsHost={g:hsHost.g,st:'lobby'};hsPush()}
+      if($('#hsAgain'))$('#hsAgain').onclick=()=>openHS();$('#hsBye').onclick=()=>{hsLeave();closeModal()};
+      $('#hsHud').classList.add('hidden');$('#hsCover').classList.add('hidden')}}
+}
+$('#hsQuit').onclick=()=>{hsLeave()};
+
 /* ===================== find a person ===================== */
 const findBeams=[];
 function beamOn(o){const m=new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,40,16,1,true),new THREE.MeshBasicMaterial({color:0xff7fa6,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));m.position.y=21;o.av.g.add(m);findBeams.push({m,o,until:performance.now()+12000})}
 function updateBeams(){const t=performance.now();for(let i=findBeams.length-1;i>=0;i--){const b=findBeams[i];b.m.material.opacity=.25+Math.sin(t/180)*.12;if(t>b.until){b.o.av.g.remove(b.m);findBeams.splice(i,1)}}}
-function findPerson(key){const o=others.get(key);$('#who').classList.remove('on');$('#online').setAttribute('aria-expanded',false);if(!o){toast('They just left town');return}
+function findPerson(key){$('#who').classList.remove('on');$('#online').setAttribute('aria-expanded',false);if(hsPlaying()){toast('No peeking! Find is off during hide and seek.');return}const o=others.get(key);if(!o){toast('They just left town');return}
   if(mode!=='walk'){toast('Get off the ride or leave the shop first, then try again');return}
   closeModal();beamOn(o);
   let dest=null,then=null,msg=`Found ${o.name}!`;
@@ -3453,7 +3557,7 @@ renderer.setAnimationLoop(()=>{
     updatePrompt();send(false);
   }
   for(const o of others.values()){if(o.a==='sleigh'&&o.av.g.parent&&o.av.g.parent.userData.isSleigh){animateAvatar(o.av,dt,false,now);continue}const k=Math.min(1,dt*10);if(Math.hypot(o.tx-o.x,o.tz-o.z)>30){o.x=o.tx;o.z=o.tz}o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;let d=o.tr-o.ry;d=Math.atan2(Math.sin(d),Math.cos(d));o.ry+=d*k;o.av.g.position.set(o.x,o.y||0,o.z);o.av.g.rotation.y=o.ry;animateAvatar(o.av,dt,o.m,now)}
-  updateLiftRiders(now);updateSleigh(dt,T);checkPhoto();updateBeams();
+  updateLiftRiders(now);updateSleigh(dt,T);checkPhoto();updateHS();updateBeams();
   if(photoWant)grabPhoto();updateBalls(dt);updateTrain(dt);updateDeer(dt);updateRolling(dt);updateCamera(dt,T);composer.render();
 });
 </script>
