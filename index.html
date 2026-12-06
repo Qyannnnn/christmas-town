@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .ib[aria-pressed=false]{opacity:.55}
 #who{position:absolute;top:52px;right:52px;min-width:220px;max-height:50vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px;display:none}
 #who.on{display:block}
-#who div{display:flex;align-items:center;gap:8px;padding:4px 0;font-weight:700;font-size:15px}
+#who div,#who .findp{display:flex;align-items:center;gap:8px;padding:6px 4px;font-weight:700;font-size:15px;width:100%;border:none;background:none;text-align:left;font-family:inherit;color:inherit;border-radius:10px;cursor:pointer}#who .findp:hover{background:#ffe9f0}#who .fgo{margin-left:auto;background:#f06f8f;color:#fff;border-radius:999px;padding:3px 12px;font-size:13px}#who .whohd{margin:0 0 4px;font-size:13px;color:var(--sub)}
 #who i{width:12px;height:12px;border-radius:50%;flex:none}
 #who em{font-style:normal;color:var(--sub);font-weight:600;font-size:13px}
 .zoom{right:max(14px,2.5vw);bottom:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
@@ -1708,11 +1708,11 @@ async function connect(adapter){
   if(!room)return;
   room.onPeers(ch=>{
     const live=new Set();
-    for(const p of ch.peers){if(p.sameTab||(p.account&&p.account===me?.id))continue;const pr=p.presence||{};const n=clean(pr.n);if(!n||!Number.isFinite(pr.x)||!Number.isFinite(pr.z))continue;
-      const key=p.account||p.peer;if(live.has(key))continue;live.add(key);
+    for(const p of ch.peers){if(p.sameTab)continue;const pr=p.presence||{};const n=clean(pr.n);if(!n||!Number.isFinite(pr.x)||!Number.isFinite(pr.z))continue;
+      const key=p.peer||p.account;if(live.has(key))continue;live.add(key);try{
       let o=others.get(key);const col=/^#[0-9a-f]{6}$/i.test(pr.c)?pr.c:'#8ab4ff';
       if(!o){o={av:makeAvatar(col,n,false,key),x:pr.x,z:pr.z,ry:pr.r||0,et:pr.t,name:n,a:''};others.set(key,o);if(joined)toast(`${n} walked into town`)}
-      o.account=p.account||p.peer;o.sl=a==='sleigh'?(+pr.sl||0):0;const tm=pr.tm==='p'||pr.tm==='m'?pr.tm:'';if(tm!==o.tm){o.tm=tm;dressTeam(o.av,tm)}
+      o.account=p.account||p.peer;o.sl=pr.a==='sleigh'?(+pr.sl||0):0;const tm=pr.tm==='p'||pr.tm==='m'?pr.tm:'';if(tm!==o.tm){o.tm=tm;dressTeam(o.av,tm)}
       o.rc=Array.isArray(pr.rc)&&pr.rc.length===2&&pr.rc.every(Number.isFinite)?pr.rc:null;o.ph=Number.isFinite(pr.ph)?pr.ph:0;
       if(Array.isArray(pr.nt)&&pr.nt[0]!==o.ntSeq){const first=o.ntSeq===undefined;o.ntSeq=pr.nt[0];if(!first)hearNote({u:o.name,k:pr.nt[1]==='bell'?'bell':'piano',n:String(pr.nt[2]).slice(0,4),x:o.x,z:o.z})}if(typeof pr.o==='string'&&pr.o!==o.of){o.of=pr.o;dressAvatar(o.av,parseOutfit(pr.o))}
       o.tx=Math.max(-260,Math.min(260,pr.x));o.tz=Math.max(SKI.zt-12,Math.min(240,pr.z));o.inShop=o.tz>150;o.tr=+pr.r||0;o.m=!!pr.m;
@@ -1724,6 +1724,7 @@ async function connect(adapter){
       const hk=FOODS[pr.h]&&FOODS[pr.h].make?pr.h:'';if(hk!==(o.h||'')){o.h=hk;attachItem(o.av,hk||null)}
       const wk=FOODS[pr.w]&&FOODS[pr.w].wear?pr.w:'';if(wk&&wk!==o.w){o.w=wk;wear(o.av,FOODS[wk].wear)}
       if(pr.t!==o.et){o.et=pr.t;const e=pr.e|0;if(e>=0&&e<EMOTES.length)setBubble(o.av,EMOTES[e])}
+      }catch(err){console.warn('peer update failed',n,err)}
     }
     for(const [k,o] of others)if(!live.has(k)){scene.remove(o.av.g);others.delete(k);if(joined)toast(`${o.name} left`)}
     showAccountAvatars();renderWho();
@@ -1741,9 +1742,9 @@ function send(force){
   const k=JSON.stringify(s);if(k===sentKey&&!force)return;sentKey=k;lastSent=now;room.presence(s).catch(()=>{});
 }
 function renderWho(){
-  const list=[{n:player.name,c:player.color,me:1,a:mode==='walk'?'':mode},...[...others.values()].map(o=>({n:o.name,c:'#'+o.av.coat.color.getHexString(),a:o.a}))];
+  const list=[{n:player.name,c:player.color,me:1,a:mode==='walk'?'':mode},...[...others.entries()].map(([k,o])=>({k,n:o.name,c:'#'+o.av.coat.color.getHexString(),a:o.a,shop:o.inShop}))];
   $('#onlineTxt').textContent=liveStatus||list.length+' online';
-  const w=$('#who');w.textContent='';for(const p of list){const d=document.createElement('div');d.setAttribute('role','listitem');const i=document.createElement('i');i.style.background=p.c;d.append(i,document.createTextNode(p.n+(p.me?' (you)':'')));if(p.a){const em=document.createElement('em');em.textContent=ACT[p.a];d.append(em)}w.appendChild(d)}
+  const w=$('#who');w.textContent='';const hd=document.createElement('p');hd.className='whohd';hd.textContent=list.length>1?'Tap someone to go find them':'Nobody else is here right now';w.append(hd);for(const p of list){const d=document.createElement(p.me?'div':'button');d.setAttribute('role','listitem');if(!p.me){d.type='button';d.className='findp';d.onclick=()=>findPerson(p.k);d.setAttribute('aria-label','Find '+p.n)}const i=document.createElement('i');i.style.background=p.c;d.append(i,document.createTextNode(p.n+(p.me?' (you)':'')));if(p.a||p.shop){const em=document.createElement('em');em.textContent=p.shop?'in a shop':ACT[p.a];d.append(em)}if(!p.me){const f=document.createElement('b');f.className='fgo';f.textContent='Find';d.append(f)}w.appendChild(d)}
   if(directoryError){const note=document.createElement('p');note.textContent=directoryError;w.append(note)}
   if(me){const button=document.createElement('button');button.type='button';button.textContent='Sign out';button.onclick=async()=>{await sb.auth.signOut();location.reload()};w.append(button)}
 
@@ -1833,7 +1834,7 @@ $('#joinForm').addEventListener('submit',e=>{
   player.name=n;store.set('xv-me',{n,c:player.color});walkIn();
 });
 
-window.__t={boardSleigh,leaveSleigh,openPhoto,openCarol,openScores,openSanta,get sleighClock(){return sleighClock()},openWardrobe,dressAvatar,get myOutfit(){return myOutfit},get ski(){return ski},setLook(a,p){lookYaw=a;lookPitch=p},markTask,openEditor,get tasksDone(){return tasksDone},renderTask,showItem,rollToggle,letGo,sitDown,standUp,get piles(){return piles},get deer(){return DEER.length},get liftView(){return liftView},openShopAct,closeShopAct,myThrow,buildSnowman,openBag,stowHeld,get bag(){return bag},get mode(){return mode},get snowmen(){return snowmen.length},get curRoom(){return curRoom},get dbg(){return camBlock.length+'/'+obstacles.filter(o=>o.box).length},get cam(){return [camera.position.x,camera.position.y,camera.position.z,camDist,thirdD,view,camPitch]},get camBlock(){return camBlock},liftDone,enterShop,leaveShop,openAct,setRideView,openMap,openStall,openTree,get held(){return held},useHeld,startFirstVisit,setView,setNight,openGuide,get camYaw(){return camYaw},walkTo,findPath,get player(){return player},goPlace,enterAdvent,showItem,openLetter,startRide,endRide,startSki,endSki,get ski(){return ski}};
+window.__t={findPerson,connect,get others(){return others},boardSleigh,leaveSleigh,openPhoto,openCarol,openScores,openSanta,get sleighClock(){return sleighClock()},openWardrobe,dressAvatar,get myOutfit(){return myOutfit},get ski(){return ski},setLook(a,p){lookYaw=a;lookPitch=p},markTask,openEditor,get tasksDone(){return tasksDone},renderTask,showItem,rollToggle,letGo,sitDown,standUp,get piles(){return piles},get deer(){return DEER.length},get liftView(){return liftView},openShopAct,closeShopAct,myThrow,buildSnowman,openBag,stowHeld,get bag(){return bag},get mode(){return mode},get snowmen(){return snowmen.length},get curRoom(){return curRoom},get dbg(){return camBlock.length+'/'+obstacles.filter(o=>o.box).length},get cam(){return [camera.position.x,camera.position.y,camera.position.z,camDist,thirdD,view,camPitch]},get camBlock(){return camBlock},liftDone,enterShop,leaveShop,openAct,setRideView,openMap,openStall,openTree,get held(){return held},useHeld,startFirstVisit,setView,setNight,openGuide,get camYaw(){return camYaw},walkTo,findPath,get player(){return player},goPlace,enterAdvent,showItem,openLetter,startRide,endRide,startSki,endSki,get ski(){return ski}};
 /* ---------------- day and night ---------------- */
 let night=false;
 const starPts=(()=>{const sp=[];for(let i=0;i<1000;i++){const a=Math.random()*PI*2,e=.12+Math.random()*1.3,r=400;sp.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}
@@ -3370,6 +3371,24 @@ function openCarol(){
 /* ===================== ski: always a way to try again ===================== */
 $('#skiRestart').onclick=()=>{if(!ski)return;closeModal();startSki.again=true;startSki()};
 
+/* ===================== find a person ===================== */
+const findBeams=[];
+function beamOn(o){const m=new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,40,16,1,true),new THREE.MeshBasicMaterial({color:0xff7fa6,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));m.position.y=21;o.av.g.add(m);findBeams.push({m,o,until:performance.now()+12000})}
+function updateBeams(){const t=performance.now();for(let i=findBeams.length-1;i>=0;i--){const b=findBeams[i];b.m.material.opacity=.25+Math.sin(t/180)*.12;if(t>b.until){b.o.av.g.remove(b.m);findBeams.splice(i,1)}}}
+function findPerson(key){const o=others.get(key);$('#who').classList.remove('on');$('#online').setAttribute('aria-expanded',false);if(!o){toast('They just left town');return}
+  if(mode!=='walk'){toast('Get off the ride or leave the shop first, then try again');return}
+  closeModal();beamOn(o);
+  let dest=null,then=null,msg=`Found ${o.name}!`;
+  if(o.inShop){const name=SHOP_KEYS[Math.round((o.tx+200)/40)],it=interact.find(i=>i.type==='shop'&&i.name===name);if(it){dest=it.pos;then=()=>enterShop(name);msg=`${o.name} is inside the ${name}`}}
+  else if(o.a==='wheel'){dest=interact.find(i=>i.type==='wheel').pos;msg=`${o.name} is on the ferris wheel. Wave up at them!`}
+  else if(o.a==='ski'){dest=interact.find(i=>i.type==='ski').pos;msg=`${o.name} is skiing. Look for the pink light on the slope!`}
+  else if(o.a==='sleigh'){dest=interact.find(i=>i.type==='sleigh').pos;msg=`${o.name} is on Santa's sleigh. It lands here!`}
+  else{const tx=o.tx??o.x,tz=o.tz??o.z;for(let r=1.8;r<8&&!dest;r+=1)for(let k=0;k<12;k++){const a=k/12*PI*2+Math.atan2(player.x-tx,player.z-tz);const x=tx+Math.sin(a)*r,z=tz+Math.cos(a)*r;if(valid(x,z)){dest={x,z};break}}if(!dest)dest={x:tx,z:tz}}
+  const face=()=>{player.ry=Math.atan2((o.tx??o.x)-player.x,(o.tz??o.z)-player.z);camYaw=camYawWant=player.ry+PI};
+  const arrive=()=>{face();toast(msg);if(!then){myEmote=1;myEmoteT=Date.now();setBubble(player.av,`Hi ${o.name}!`)}send(true);then&&setTimeout(then,300)};
+  if(!o.inShop&&Math.hypot(dest.x-player.x,dest.z-player.z)<22){walkTo(dest.x,dest.z,arrive);return}
+  const fd=$('#fade');fd.classList.add('on');setTimeout(()=>{player.x=dest.x;player.z=dest.z;player.vx=player.vz=0;path=null;free=false;camT.set(player.x,0,player.z);if(player.av)player.av.g.position.set(player.x,0,player.z);fd.classList.remove('on');arrive()},450)}
+
 /* ---------------- loop ---------------- */
 $('#day').textContent=dayText();setInterval(()=>{$('#day').textContent=dayText();refreshCalFace()},60000);addEventListener('hashchange',()=>{refreshCalFace();$('#day').textContent=dayText()});
 const clock=new THREE.Clock();let T=0;const _m=new THREE.Matrix4();
@@ -3396,7 +3415,7 @@ renderer.setAnimationLoop(()=>{
     updatePrompt();send(false);
   }
   for(const o of others.values()){if(o.a==='sleigh'&&o.av.g.parent===sleigh){animateAvatar(o.av,dt,false,now);continue}const k=Math.min(1,dt*10);if(Math.hypot(o.tx-o.x,o.tz-o.z)>30){o.x=o.tx;o.z=o.tz}o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;let d=o.tr-o.ry;d=Math.atan2(Math.sin(d),Math.cos(d));o.ry+=d*k;o.av.g.position.set(o.x,o.y||0,o.z);o.av.g.rotation.y=o.ry;animateAvatar(o.av,dt,o.m,now)}
-  updateLiftRiders(now);updateSleigh(dt,T);checkPhoto();
+  updateLiftRiders(now);updateSleigh(dt,T);checkPhoto();updateBeams();
   if(photoWant)grabPhoto();updateBalls(dt);updateTrain(dt);updateDeer(dt);updateRolling(dt);updateCamera(dt,T);composer.render();
 });
 </script>
