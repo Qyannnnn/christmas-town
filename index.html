@@ -18,6 +18,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#c{position:fixed;inset:0;width:100vw!important;height:100vh!important;height:100dvh!important;display:block}
+html,body{height:100dvh}
 </style>
 </head>
 <body>
@@ -116,6 +118,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div class="hud modehud hidden" id="rideHud"><span>Ferris wheel · arrows or drag to look around</span><button id="rideView" class="alt">View: My eyes</button><button id="rideExit">Get off</button></div>
 <div class="hud modehud hidden" id="skiHud"><span id="skiStats">0 presents · 0.0s</span><button class="alt" id="liftView" hidden>View: Outside the cabin</button><button class="alt" id="liftSkip" hidden>Skip to the top</button><button class="alt" id="skiTrick">Spin trick</button><button class="alt" id="skiRestart">Try again</button><button id="skiExit">Leave the slope</button></div>
 <div id="skiPop" aria-live="polite"></div>
+<div class="hud modehud hidden" id="paraHud"><span id="paraTxt">Parachute</span></div><div class="parapad hidden" id="paraPad"><button id="paF" aria-label="Forward">▲</button><button id="paL" aria-label="Left">◀</button><button id="paB" aria-label="Back and slow down">▼</button><button id="paR" aria-label="Right">▶</button></div>
 <div class="hud modehud hidden" id="hsHud"><span id="hsTxt">Hide and seek</span><button id="hsFound" hidden>Found!</button><button class="alt" id="hsQuit">Leave</button></div>
 <div id="hsCover" class="hidden" aria-live="polite"><div><p>You are the seeker!</p><b id="hsCount">40</b><p>Eyes closed... no peeking!</p></div></div>
 <div class="hud modehud hidden" id="sleighHud"><span id="sleighTxt">All aboard!</span><button id="sleighGo">Take off now</button><button class="alt" id="sleighOff">Get off</button></div>
@@ -298,7 +301,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .mapcard{position:relative;width:min(980px,100%);max-height:94vh;overflow:auto;background:#fffafb;border-radius:24px;padding:18px 18px 16px;box-shadow:0 24px 70px rgba(120,50,75,.35);color:#5a2a3a}
 .mapt{margin:0;text-align:center;font:400 clamp(36px,7vw,58px)/1 'Great Vibes',cursive;color:#c2557a}
 .mapsub{margin:4px 0 10px;text-align:center;font-weight:700;color:#8c5a6b}
-.mapbox{position:relative;width:100%;aspect-ratio:160/128;border-radius:18px;overflow:hidden;background:#fff3f6;border:2px solid #f6d7e1}
+.mapbox{position:relative;width:100%;aspect-ratio:236/128;border-radius:18px;overflow:hidden;background:#fff3f6;border:2px solid #f6d7e1}
 .mapbox svg{position:absolute;inset:0;width:100%;height:100%}
 .pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;border:none;background:#fff;color:#5a2a3a;border-radius:999px;padding:5px 10px 5px 6px;font-weight:800;font-size:12px;box-shadow:0 3px 10px rgba(200,80,120,.25);white-space:nowrap;min-height:30px}
 .pin i{width:16px;height:16px;border-radius:50%;flex:none;background:var(--gold);box-shadow:0 0 0 3px #ffe3ec}
@@ -444,6 +447,28 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .pin[data-a=u]{transform:translate(-50%,calc(-100% - 2px))}.pin[data-a=d]{transform:translate(-50%,2px)}
 .pin{z-index:2}.pin.compact{z-index:1;padding:4px!important;min-height:0;gap:0}.pin.compact span{display:none;position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);background:#fff;border-radius:999px;padding:3px 8px;box-shadow:0 3px 10px rgba(200,80,120,.25);z-index:3}
 .pin.compact:hover span,.pin.compact:focus-visible span{display:block}.pin:hover,.pin:focus-visible{z-index:4}
+#progAct{color:#c2557a}
+.reel{font-size:84px;text-align:center;margin:10px auto;width:150px;height:150px;line-height:150px;border-radius:30px;background:linear-gradient(135deg,#fff2c9,#ffe0ea);box-shadow:inset 0 0 0 4px #fff}
+.cardrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cardrow .pbtn{padding:8px 12px;font-size:13px;min-height:0}.cardrow .pe{font-size:26px}
+.gbsel{width:100%;font:700 15px Nunito,sans-serif;padding:10px;border-radius:12px;border:1px solid #f6d3de;background:#fff;color:#5a2a3a;margin:6px 0}
+.pzgrid{display:grid;gap:2px;width:min(520px,100%);margin:8px auto;background:#f6d3de;border-radius:10px;overflow:hidden;background-size:100% 100%}
+.pzgrid.peek .pzp{opacity:0}.pzp{border:none;padding:0;cursor:pointer;aspect-ratio:auto;min-height:30px;transition:transform .1s}.pzp.sel{outline:4px solid #f06f8f;outline-offset:-4px;transform:scale(.94)}
+.slwrap{position:relative;width:min(440px,100%);aspect-ratio:1;margin:6px auto}.slb{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);border-radius:12px;overflow:hidden}
+.slc{display:flex;align-items:flex-start;justify-content:flex-start;padding:2px 3px;font:700 9px Nunito,sans-serif;color:#b08a97}.slc:nth-child(odd){background:#fff4f7}.slc:nth-child(even){background:#ffe7ef}
+.sll{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#slTok{position:absolute;inset:0;pointer-events:none}#slTok i{position:absolute;width:5.5%;height:5.5%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .35s,top .35s}
+.die{font-size:44px;line-height:1;color:#5a2a3a}.newsl{padding-left:18px;line-height:1.5}.newsl li{margin:6px 0}
+@media(max-width:640px){#paraHud span{display:inline;font-size:13px}}
+.parapad{position:fixed;right:18px;bottom:24px;z-index:20;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:6px}.parapad.hidden{display:none}
+.parapad button{border:none;border-radius:16px;background:var(--panel);font-size:22px;color:#5a2a3a;box-shadow:0 6px 14px rgba(120,50,75,.15);touch-action:none}#paF{grid-column:2}#paL{grid-column:1;grid-row:2}#paB{grid-column:2;grid-row:2}#paR{grid-column:3;grid-row:2}
+.wheelbox{position:relative;width:min(320px,100%);margin:6px auto}.wheelbox canvas{width:100%;display:block}.garl{display:block;text-align:center;font-size:20px;letter-spacing:4px}
+.confetti{position:fixed;left:50%;top:45%;pointer-events:none;z-index:80}.confetti i{position:absolute;width:9px;height:14px;border-radius:2px;animation:conf 1.3s ease-out forwards}@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.jtop{display:flex;gap:12px;align-items:flex-start}.jtop p{flex:1;margin:0}.jref{margin:0;width:130px;flex:none;text-align:center}.jref img{width:100%;border-radius:10px;border:3px solid #fff;box-shadow:0 4px 12px rgba(120,50,75,.18)}.jref figcaption{font:800 11px Nunito,sans-serif;color:#c2557a}
+.jarea{position:relative;width:100%;margin-top:10px;touch-action:none}.jboard{position:absolute;left:0;top:0;border-radius:10px;background:#fff;outline:5px solid #e0506a;outline-offset:2px;box-shadow:inset 0 0 0 2px #f6d3de;background-image:linear-gradient(#f6d3de 1px,transparent 1px),linear-gradient(90deg,#f6d3de 1px,transparent 1px);background-size:20px 20px}
+.jghost{position:absolute;inset:0;background-size:100% 100%;opacity:0;transition:opacity .3s;border-radius:10px}.jboard.hint .jghost{opacity:.22}
+.jtray{position:absolute;left:0;border-radius:14px;background:repeating-linear-gradient(45deg,#fff4f7 0 14px,#ffeaf1 14px 28px);border:2px dashed #f3c2d2}.jtray span{position:absolute;left:10px;top:4px;font:800 11px Nunito,sans-serif;color:#c2557a}
+.jp{position:absolute;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 4px rgba(90,42,58,.3))}.jp.drag{cursor:grabbing;filter:drop-shadow(0 8px 10px rgba(90,42,58,.35))}.jp.ok{filter:none;cursor:default}
+.clawbox{width:min(300px,100%);margin:6px auto}.clawbox canvas{width:100%;display:block}
+.plush{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}.plush span{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px dashed #f3c2d2;border-radius:12px;padding:6px 2px;font-size:24px;color:#d9b3c1}.plush span.got{border-style:solid;color:inherit;background:#fff8fb}.plush small{font:700 9.5px Nunito,sans-serif;color:#8c5a6b;text-align:center}
 </style>
 <div id="fade"></div>
 <div class="scene2d" id="advScene" role="dialog" aria-modal="true" aria-label="The Advent House">
@@ -538,8 +563,8 @@ const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.3,.4,.93);composer.a
 const hts=new ShaderPass(HorizontalTiltShiftShader),vts=new ShaderPass(VerticalTiltShiftShader);composer.addPass(hts);composer.addPass(vts);
 composer.addPass(new OutputPass());
 let tiltAmt=1.6,mode='walk',baseFov=30,view='top';
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;baseFov=w<h?42:30;if(mode==='walk'&&view==='top')camera.fov=baseFov;camera.updateProjectionMatrix();hts.uniforms.h.value=tiltAmt/w;vts.uniforms.v.value=tiltAmt/h;hts.uniforms.r.value=vts.uniforms.r.value=.5}
-addEventListener('resize',resize);resize();
+function resize(){const vv=window.visualViewport,w=Math.round(vv?vv.width:innerWidth)||innerWidth,h=Math.round(vv?vv.height:innerHeight)||innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;baseFov=w<h?42:30;if(mode==='walk'&&view==='top')camera.fov=baseFov;camera.updateProjectionMatrix();hts.uniforms.h.value=tiltAmt/w;vts.uniforms.v.value=tiltAmt/h;hts.uniforms.r.value=vts.uniforms.r.value=.5}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));window.visualViewport&&visualViewport.addEventListener('resize',resize);document.addEventListener('fullscreenchange',resize);resize();setTimeout(resize,500);
 
 const hemi=new THREE.HemisphereLight(0xfff4f8,0xf0cad6,1.55);scene.add(hemi);let treeLight=null,moonBall=null;
 const moon=new THREE.DirectionalLight(0xfff0ea,2.1);moon.castShadow=true;
@@ -1221,7 +1246,7 @@ function valid(x,z){
   return mode==='shop'?shopValid(x,z):townGround(x,z);
 }
 function townGround(x,z){
-  const inTown=x>=-76&&x<=76&&z>=-45&&z<=62,entry=Math.abs(x)<=5.5&&z>=61&&z<=71.5;
+  const inTown=(x>=-76&&x<=76&&z>=-45&&z<=62)||(x>=74&&x<=152&&z>=-36&&z<=56),entry=Math.abs(x)<=5.5&&z>=61&&z<=71.5;
   if(!inTown&&!entry)return false;
   for(const o of obstacles){if(o.box){if(x>o.minx&&x<o.maxx&&z>o.minz&&z<o.maxz)return false}else if((x-o.x)**2+(z-o.z)**2<o.r*o.r)return false}
   return true;
@@ -1275,7 +1300,7 @@ function updatePlayer(dt){
   if(f||r){path=null;free=false;const l=Math.hypot(f,r);if(l>1){f/=l;r/=l}if(moveYaw===null)moveYaw=camYaw;const F={x:-Math.sin(moveYaw),z:-Math.cos(moveYaw)},R={x:Math.cos(moveYaw),z:-Math.sin(moveYaw)};tx=F.x*f+R.x*r;tz=F.z*f+R.z*r}
   else if(path){const p=path.pts[path.i],last=path.i===path.pts.length-1,dx=p.x-player.x,dz=p.z-player.z,d=Math.hypot(dx,dz);if(d<(last?.4:.7)){if(last){const cb=path.cb;path=null;cb&&cb()}else path.i++}else{const sp=last?Math.min(1,d):1;tx=dx/d*sp;tz=dz/d*sp}}
   const onIce=(player.x-RINK.x)**2+(player.z-RINK.z)**2<RINK.r*RINK.r;
-  const sp=onIce?8:7.5,k=Math.min(1,dt*(onIce?1.6:12));
+  const sp=(onIce?8:7.5)*speedMul(),k=Math.min(1,dt*(onIce?1.6:12));
   player.vx+=(tx*sp-player.vx)*k;player.vz+=(tz*sp-player.vz)*k;
   const nx=player.x+player.vx*dt,nz=player.z+player.vz*dt;const ok=stepMove(nx,nz);if(!ok){player.vx*=.3;player.vz*=.3}
   pathWatch(dt);
@@ -1312,6 +1337,7 @@ function updateCamera(dt,t){
   if(mode==='ski'){skiCamera(dt);return}
   if(mode==='shop'&&curRoom){shopCamera(dt);return}
   if(mode==='sleigh'){sleighCamera(dt);return}
+  if(mode==='para'){paraCamera(dt);return}
   if(!joined){camYaw=YAW+Math.sin(t*.1)*.45;camWantT.set(0,0,0);camT.lerp(camWantT,k);
     const D=baseD()*overviewZoom()*.9,cp=Math.cos(.8);camera.position.lerp(new THREE.Vector3(camT.x+Math.sin(camYaw)*cp*D,Math.sin(.8)*D,camT.z+Math.cos(camYaw)*cp*D),k);camera.lookAt(camT);
     moon.position.set(camT.x-25,50,camT.z-10);moon.target.position.copy(camT);return}
@@ -1414,6 +1440,12 @@ else if(it.type==='advent')enterAdvent();
   else if(it.type==='sleigh')boardSleigh();
   else if(it.type==='hs')openHS();
   else if(it.type==='photowall')openWall();
+  else if(it.type==='lottery')openLottery();
+  else if(it.type==='claw')openClaw();
+  else if(it.type==='para')startPara();
+  else if(it.type==='puzzle')openPuzzle();
+  else if(it.type==='snakes')openSnakes();
+  else if(it.type==='sbox')openBox(it);
   else if(it.type==='carol')openCarol();
   else if(it.type==='stand')standUp();
   else if(it.type==='snowpark'){setBubble(player.av,'Snowball fight!');toast('Press R to start rolling a snowball, walk to make it bigger, press R to let go. Stack three, biggest at the bottom. G throws a snowball.')}
@@ -1422,9 +1454,9 @@ else if(it.type==='advent')enterAdvent();
   else if(it.type==='market'){setBubble(player.av,'Ooh, the market!');toast('Welcome to the Christmas market. Walk up to any stall to see what it sells.')}
 }
 const promptEl=$('#prompt');promptEl.onclick=()=>near&&openThing(near);
-const PROMPT={stall:it=>`Buy at the ${it.name} stall`,tree:()=>'Hang a note on the tree',market:()=>'Look around the market',mail:()=>'Read your letter',advent:()=>'Enter the Advent House',wheel:()=>'Ride the ferris wheel',ski:()=>'Go skiing',shop:it=>`Go inside the ${it.name}`,act:it=>it.label,door:()=>'Leave the shop',seat:()=>'Sit down',stand:()=>'Stand up',photo:()=>'Take a group photo',photowall:()=>'Look at the photo wall',hs:()=>hsJoined?'Your hide and seek game':'Play hide and seek',sleigh:()=>sleighPrompt(),carol:()=>'Play at the carol corner',snowpark:()=>''};
+const PROMPT={stall:it=>`Buy at the ${it.name} stall`,tree:()=>'Hang a note on the tree',market:()=>'Look around the market',mail:()=>'Read your letter',advent:()=>'Enter the Advent House',wheel:()=>'Ride the ferris wheel',ski:()=>'Go skiing',shop:it=>`Go inside the ${it.name}`,act:it=>it.label,door:()=>'Leave the shop',seat:()=>'Sit down',stand:()=>'Stand up',photo:()=>'Take a group photo',photowall:()=>'Look at the photo wall',lottery:()=>'Spin the Lucky Dip wheel',claw:()=>'Play the claw machine',para:()=>'Go for a parachute jump',puzzle:()=>'Play picture puzzles',snakes:()=>'Play snakes and ladders',sbox:()=>'Open the little present',hs:()=>hsJoined?'Your hide and seek game':'Play hide and seek',sleigh:()=>sleighPrompt(),carol:()=>'Play at the carol corner',snowpark:()=>''};
 function updatePrompt(){
-  let best=null,bd=3.2*3.2;if(player.sit){best={type:'stand',pos:new THREE.Vector3(player.x,0,player.z)}}else if(mode==='shop'&&!path&&curRoom){bd=1.6*1.6;for(const it of curRoom.stations){const d=(it.pos.x-player.x)**2+(it.pos.z-player.z)**2;if(d<bd){bd=d;best=it}}}else if(mode==='walk'&&!path)for(const it of interact){const d=(it.pos.x-player.x)**2+(it.pos.z-player.z)**2;if(d<bd){bd=d;best=it}}
+  let best=null,bd=3.2*3.2;if(player.sit){best={type:'stand',pos:new THREE.Vector3(player.x,0,player.z)}}else if(mode==='shop'&&!path&&curRoom){bd=1.6*1.6;for(const it of curRoom.stations){const d=(it.pos.x-player.x)**2+(it.pos.z-player.z)**2;if(d<bd){bd=d;best=it}}}else if(mode==='walk'&&!path)for(const it of interact){if(it.off)continue;const d=(it.pos.x-player.x)**2+(it.pos.z-player.z)**2;if(d<bd){bd=d;best=it}}
   if(best!==near){near=best;if(!near)promptEl.classList.remove('on');else{promptEl.innerHTML=esc(PROMPT[near.type](near))+(isTouch?'':'<kbd>F</kbd>');promptEl.classList.add('on')}}
 }
 
@@ -1688,6 +1720,9 @@ async function loadSkiBoard(el){
 function openSkiHut(){
   mBody.innerHTML='<p class="ey">Ski hut</p><h2 id="mTitle">Christmas slalom</h2><p>Use ← and →, A and D, or the on-screen arrows to steer. Stay between the flags and dodge the trees. A fall ends your run.</p><button class="pbtn" id="startSlalom">Ride the lift</button><h3>Town leaderboard</h3><p>Each finish earns one win. Most wins ranks first, then fastest time, then gifts.</p><div id="skiBoard">Loading times…</div>';
   openModal();loadSkiBoard($('#skiBoard'));
+  $('#startSlalom').insertAdjacentHTML('beforebegin',`<p class="ap"><b>Choose your run:</b></p><div class="chips" id="skiPick">${Object.entries(SKID).map(([k,d])=>`<button data-d="${k}" aria-pressed="${k===skiDiff}" title="${d.d}"><span style="color:${d.c}">●</span> ${d.n}</button>`).join('')}</div><p class="ap" id="skiDd">${SKID[skiDiff].d}</p>`);
+  $('#startSlalom').insertAdjacentHTML('afterend',' <button class="pbtn alt" id="skiRuns">Leaderboard for each run</button>');$('#skiRuns').onclick=()=>openGameBoard('ski_'+skiDiff,openSkiHut);
+  mBody.querySelectorAll('#skiPick button').forEach(b=>b.onclick=()=>{setSkiDiff(b.dataset.d);mBody.querySelectorAll('#skiPick button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#skiDd').textContent=SKID[skiDiff].d});
   $('#startSlalom').onclick=()=>{closeModal();startSki()};
 }
 function finishSki(loss=''){
@@ -1737,7 +1772,7 @@ let liveStatus=CLOUD?'Connecting to town…':'';
 let room=null,lastSent=0,sentKey='',myEmote=0,myEmoteT=0;const others=new Map();
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),4200)}
 const BADCH=new RegExp('['+String.fromCharCode(0,45,31,127,45,159,0x200b,45,0x200f,0x2028,45,0x202e)+']','g');const clean=s=>String(s??'').replace(BADCH,'').trim().slice(0,16);
-const ACT={wheel:'on the ferris wheel',ski:'skiing',shop:'in a shop',sleigh:'riding Santa\'s sleigh'};
+const ACT={wheel:'on the ferris wheel',ski:'skiing',shop:'in a shop',sleigh:'riding Santa\'s sleigh',para:'parachuting'};
 async function connect(adapter){
   try{room=adapter||(window.claude&&await window.claude.use('room'))}catch(e){room=null}
   if(!room)return;
@@ -1747,7 +1782,7 @@ async function connect(adapter){
       const key=p.peer||p.account;if(live.has(key))continue;live.add(key);try{
       let o=others.get(key);const col=/^#[0-9a-f]{6}$/i.test(pr.c)?pr.c:'#8ab4ff';
       if(!o){o={av:makeAvatar(col,n,false,key),x:pr.x,z:pr.z,ry:pr.r||0,et:pr.t,name:n,a:''};others.set(key,o);if(joined)toast(`${n} walked into town`)}
-      o.account=p.account||p.peer;o.fl=pr.a==='sleigh'&&Array.isArray(pr.fl)&&pr.fl.length===3&&typeof pr.fl[0]==='string'&&Number.isFinite(pr.fl[1])&&Number.isFinite(pr.fl[2])?[pr.fl[0].slice(0,12),pr.fl[1],pr.fl[2]]:null;o.hid=typeof pr.hid==='string'?pr.hid.slice(0,12):'';o.hf=Array.isArray(pr.hf)?pr.hf.filter(x=>typeof x==='string').slice(0,40):[];o.hs=pr.hs&&typeof pr.hs==='object'&&typeof pr.hs.g==='string'?{g:pr.hs.g.slice(0,12),h:!!pr.hs.h,st:pr.hs.st==='play'?'play':'lobby',t0:+pr.hs.t0||0,sk:String(pr.hs.sk||'').slice(0,12),pl:Array.isArray(pr.hs.pl)?pr.hs.pl.filter(x=>typeof x==='string').slice(0,40):[]}:null;peerFirework(o,pr.fw);o.lv=Array.isArray(pr.lv)&&pr.lv.length===2?[pr.lv[0]|0,pr.lv[1]|0]:null;const tm=pr.tm==='p'||pr.tm==='m'?pr.tm:'';if(tm!==o.tm){o.tm=tm;dressTeam(o.av,tm)}
+      o.account=p.account||p.peer;o.fl=pr.a==='sleigh'&&Array.isArray(pr.fl)&&pr.fl.length===3&&typeof pr.fl[0]==='string'&&Number.isFinite(pr.fl[1])&&Number.isFinite(pr.fl[2])?[pr.fl[0].slice(0,12),pr.fl[1],pr.fl[2]]:null;o.hid=typeof pr.hid==='string'?pr.hid.slice(0,12):'';o.hf=Array.isArray(pr.hf)?pr.hf.filter(x=>typeof x==='string').slice(0,40):[];o.sg=pr.sg&&typeof pr.sg==='object'&&typeof pr.sg.g==='string'?{g:pr.sg.g.slice(0,12),h:!!pr.sg.h,st:pr.sg.st==='play'?'play':'lobby',t0:+pr.sg.t0||0,seed:+pr.sg.seed||0,pl:Array.isArray(pr.sg.pl)?pr.sg.pl.filter(x=>typeof x==='string').slice(0,4):[]}:null;o.sq=Array.isArray(pr.sq)&&pr.sq.length===3?[String(pr.sq[0]).slice(0,12),Math.min(100,Math.max(0,pr.sq[1]|0)),Math.max(0,+pr.sq[2]||0)]:null;o.hs=pr.hs&&typeof pr.hs==='object'&&typeof pr.hs.g==='string'?{g:pr.hs.g.slice(0,12),h:!!pr.hs.h,lv:Math.min(3,Math.max(1,pr.hs.lv|0||2)),st:pr.hs.st==='play'?'play':'lobby',t0:+pr.hs.t0||0,sk:String(pr.hs.sk||'').slice(0,12),pl:Array.isArray(pr.hs.pl)?pr.hs.pl.filter(x=>typeof x==='string').slice(0,40):[]}:null;peerFirework(o,pr.fw);o.lv=Array.isArray(pr.lv)&&pr.lv.length===2?[pr.lv[0]|0,pr.lv[1]|0]:null;const tm=pr.tm==='p'||pr.tm==='m'?pr.tm:'';if(tm!==o.tm){o.tm=tm;dressTeam(o.av,tm)}
       o.rc=Array.isArray(pr.rc)&&pr.rc.length===2&&pr.rc.every(Number.isFinite)?pr.rc:null;o.ph=Number.isFinite(pr.ph)?pr.ph:0;
       if(Array.isArray(pr.nt)&&pr.nt[0]!==o.ntSeq){const first=o.ntSeq===undefined;o.ntSeq=pr.nt[0];if(!first)hearNote({u:o.name,k:pr.nt[1]==='bell'?'bell':'piano',n:String(pr.nt[2]).slice(0,4),x:o.x,z:o.z})}if(typeof pr.o==='string'&&pr.o!==o.of){o.of=pr.o;dressAvatar(o.av,parseOutfit(pr.o))}
       o.tx=Math.max(-260,Math.min(260,pr.x));o.tz=Math.max(SKI.zt-12,Math.min(240,pr.z));o.inShop=o.tz>150;o.tr=+pr.r||0;o.m=!!pr.m;
@@ -1869,7 +1904,7 @@ $('#joinForm').addEventListener('submit',e=>{
   player.name=n;store.set('xv-me',{n,c:player.color});walkIn();
 });
 
-window.__t={get prog(){return prog},award,openRewards,openBoard,launchFirework,applyGfx,tidyPins,cycleGfx,get HS(){return HS},valid,fillWall,openHS,updateHS,get myHid(){return myHid},hsPlaying:()=>hsPlaying(),findPerson,connect,get others(){return others},boardSleigh,leaveSleigh,openPhoto,openCarol,openScores,openSanta,get flights(){return flights()},takeOffNow,openWardrobe,dressAvatar,get myOutfit(){return myOutfit},get ski(){return ski},setLook(a,p){lookYaw=a;lookPitch=p},markTask,openEditor,get tasksDone(){return tasksDone},renderTask,showItem,rollToggle,letGo,sitDown,standUp,get piles(){return piles},get deer(){return DEER.length},get liftView(){return liftView},openShopAct,closeShopAct,myThrow,buildSnowman,openBag,stowHeld,get bag(){return bag},get mode(){return mode},get snowmen(){return snowmen.length},get curRoom(){return curRoom},get dbg(){return camBlock.length+'/'+obstacles.filter(o=>o.box).length},get cam(){return [camera.position.x,camera.position.y,camera.position.z,camDist,thirdD,view,camPitch]},get camBlock(){return camBlock},liftDone,enterShop,leaveShop,openAct,setRideView,openMap,openStall,openTree,get held(){return held},useHeld,startFirstVisit,setView,setNight,openGuide,get camYaw(){return camYaw},walkTo,findPath,get player(){return player},goPlace,enterAdvent,showItem,openLetter,startRide,endRide,startSki,endSki,get ski(){return ski}};
+window.__t={startPara,openClaw,clawWin,get para(){return para},pzPicture,openLottery,openPuzzle,openSnakes,openGameBoard,openBox,get SBOX(){return SBOX},buyCard,useCard,setSkiDiff,awardAmt,get prog(){return prog},award,openRewards,openBoard,launchFirework,applyGfx,tidyPins,cycleGfx,get HS(){return HS},valid,fillWall,openHS,updateHS,get myHid(){return myHid},hsPlaying:()=>hsPlaying(),findPerson,connect,get others(){return others},boardSleigh,leaveSleigh,openPhoto,openCarol,openScores,openSanta,get flights(){return flights()},takeOffNow,openWardrobe,dressAvatar,get myOutfit(){return myOutfit},get ski(){return ski},setLook(a,p){lookYaw=a;lookPitch=p},markTask,openEditor,get tasksDone(){return tasksDone},renderTask,showItem,rollToggle,letGo,sitDown,standUp,get piles(){return piles},get deer(){return DEER.length},get liftView(){return liftView},openShopAct,closeShopAct,myThrow,buildSnowman,openBag,stowHeld,get bag(){return bag},get mode(){return mode},get snowmen(){return snowmen.length},get curRoom(){return curRoom},get dbg(){return camBlock.length+'/'+obstacles.filter(o=>o.box).length},get cam(){return [camera.position.x,camera.position.y,camera.position.z,camDist,thirdD,view,camPitch]},get camBlock(){return camBlock},liftDone,enterShop,leaveShop,openAct,setRideView,openMap,openStall,openTree,get held(){return held},useHeld,startFirstVisit,setView,setNight,openGuide,get camYaw(){return camYaw},walkTo,findPath,get player(){return player},goPlace,enterAdvent,showItem,openLetter,startRide,endRide,startSki,endSki,get ski(){return ski}};
 /* ---------------- day and night ---------------- */
 let night=false;
 const starPts=(()=>{const sp=[];for(let i=0;i<1000;i++){const a=Math.random()*PI*2,e=.12+Math.random()*1.3,r=400;sp.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}
@@ -2000,11 +2035,11 @@ function sip(){if(!audio())return;const t=actx.currentTime;const s=actx.createBu
 /* ---------------- settings Tess fills in for the live site ---------------- */
 // CONFIG lives at the very top of the script; see README.
 /* ---------------- road map ---------------- */
-const MAPB={x0:-80,x1:80,z0:-50,z1:78};
-const mx=x=>(x-MAPB.x0)/(MAPB.x1-MAPB.x0)*160,mz=z=>(z-MAPB.z0)/(MAPB.z1-MAPB.z0)*128;
+const MAPB={x0:-80,x1:156,z0:-50,z1:78};
+const mx=x=>(x-MAPB.x0)/(MAPB.x1-MAPB.x0)*236,mz=z=>(z-MAPB.z0)/(MAPB.z1-MAPB.z0)*128;
 const PINS=[['advent','The Advent House',0,-37,'big'],['tree','Giant tree and wish notes',0,0,'big'],['market','Christmas market',0,44,'big'],['wheel','Ferris wheel',-46,-30,'big'],['ski','Ski hill',28,-38,'big'],['mail','Entrance and mailbox',6,66]];
 function drawMap(){
-  const svg=$('#mapSvg');svg.setAttribute('viewBox','0 0 160 128');let h='<rect width="160" height="128" fill="#fff4f7"/>';
+  const svg=$('#mapSvg');svg.setAttribute('viewBox','0 0 236 128');let h='<rect width="236" height="128" fill="#fff4f7"/>';
   h+=`<path d="M${mx(4)} ${mz(-50)}L${mx(54)} ${mz(-50)}L${mx(54)} ${mz(-44)}L${mx(4)} ${mz(-44)}z" fill="#eef4fb"/>`;
   for(const r of WALK)h+=`<rect x="${mx(r[0])}" y="${mz(r[2])}" width="${mx(r[1])-mx(r[0])}" height="${mz(r[3])-mz(r[2])}" rx="1.2" fill="#f7d8e2"/>`;
   const pal=['#f7c6d0','#bfe5d3','#c6dcf5','#fbe7a1','#d9c8f0','#fbd3b8'];let i=0;
@@ -2014,27 +2049,32 @@ function drawMap(){
   h+=`<g stroke="#e59bb0" stroke-width=".5" fill="none"><circle cx="${mx(-46)}" cy="${mz(-30)}" r="5"/><path d="M${mx(-46)-5} ${mz(-30)}h10M${mx(-46)} ${mz(-30)-5}v10"/></g>`;
   svg.innerHTML=h;
   const box=$('#mapBox');box.querySelectorAll('.pin,.me').forEach(e=>e.remove());
-  const add=(k,label,x,z,cls)=>{const b=document.createElement('button');b.className='pin '+(cls||'');b.style.left=mx(x)/1.6+'%';b.style.top=mz(z)/1.28+'%';const dot=document.createElement('i'),sp=document.createElement('span');sp.textContent=label;b.title=label;b.dataset.a='r';b.append(dot,sp);b.onclick=()=>{closeMap();goPlace(k)};box.appendChild(b)};
+  const add=(k,label,x,z,cls)=>{const b=document.createElement('button');b.className='pin '+(cls||'');b.style.left=mx(x)/2.36+'%';b.style.top=mz(z)/1.28+'%';const dot=document.createElement('i'),sp=document.createElement('span');sp.textContent=label;b.title=label;b.dataset.a='r';b.append(dot,sp);b.onclick=()=>{closeMap();goPlace(k)};box.appendChild(b)};
   for(const [k,l,x,z,c] of PINS)add(k,l,x,z,c);
   for(const it of interact)if(it.type==='shop')add(it.name,it.name,it.pos.x,it.pos.z,'small');
   for(const [k,l,x,z] of PLAY_PINS())add(k,l,x,z,'small play');
   requestAnimationFrame(tidyPins);
   const pl=$('#playList');pl.textContent='';for(const g of PLAY){const b=document.createElement('button');b.type='button';b.innerHTML=`<span class="pe" aria-hidden="true">${g.e}</span><span><b>${g.n}</b><small>${g.d}</small></span>`;b.onclick=()=>{closeMap();g.go()};pl.appendChild(b)}
-  if(joined){const me=document.createElement('span');me.className='me';me.style.left=mx(player.x)/1.6+'%';me.style.top=mz(player.z)/1.28+'%';me.title='You are here';box.appendChild(me)}
+  if(joined){const me=document.createElement('span');me.className='me';me.style.left=mx(player.x)/2.36+'%';me.style.top=mz(player.z)/1.28+'%';me.title='You are here';box.appendChild(me)}
 }
 let mapFirst=false;
-const PLAY_PINS=()=>[['photowall','Photo wall',PWALL.x,PWALL.z],['hs','Hide and seek',HS.x,HS.z],['sleigh',"Santa's sleigh",SLEIGH.x,SLEIGH.z],['photo','Photo spot',PHOTO.x,PHOTO.z],['carol','Carol corner',CAROL.x,CAROL.z]];
+const PLAY_PINS=()=>[['claw','Toy Arcade',146,-10],['para','Parachute jump',113,50],['lottery','Lucky Dip',92,-10],['puzzle','Puzzle House',92,10],['snakes','Game Cafe',134,-10],['photowall','Photo wall',PWALL.x,PWALL.z],['hs','Hide and seek',HS.x,HS.z],['sleigh',"Santa's sleigh",SLEIGH.x,SLEIGH.z],['photo','Photo spot',PHOTO.x,PHOTO.z],['carol','Carol corner',CAROL.x,CAROL.z]];
 const PLAY=[
  {e:'🛷',n:"Santa's sleigh",d:'Call it any time and it leaves in seconds. Ride alone or with up to 4 people.',go:()=>goPlace('sleigh')},
  {e:'📸',n:'Group photo',d:'Stand in the pink ring by the giant tree and start the countdown. Hang your photo on the photo wall next to it.',go:()=>goPlace('photo')},
  {e:'🎹',n:'Carol corner',d:'One plays Jingle Bells on the piano, one rings the bells. Play together for a duet!',go:()=>goPlace('carol')},
- {e:'⛷️',n:'Ski race',d:'Ride the gondola up and race down with friends. Live places and race results.',go:()=>goPlace('ski')},
+ {e:'⛷️',n:'Ski race',d:'Green, blue or black run, each with its own leaderboard. Race friends down the hill.',go:()=>goPlace('ski')},
  {e:'❄️',n:'Snowball fight',d:'Join Team Pink or Team Mint and throw with G. Daily champion board.',go:()=>openScores()},
  {e:'🎁',n:'Secret Santa',d:'Get a secret person to send presents to. Names revealed on Christmas Day.',go:()=>openSanta()},
  {e:'🎡',n:'Ferris wheel',d:'Ride up high and see the whole town. Beautiful at night.',go:()=>goPlace('wheel')},
- {e:'🙈',n:'Hide and seek',d:'Make a group, one person seeks, everyone else hides anywhere in town. Find is off while you play.',go:()=>{closeMap();openHS()}},
+ {e:'🙈',n:'Hide and seek',d:'3 levels: bigger area and more points as it gets harder. Get close to someone to find them!',go:()=>{closeMap();openHS()}},
  {e:'🎆',n:'Fireworks',d:'Light fireworks anywhere: hearts, rings, golden willows. Everyone nearby sees them. Best at night!',go:()=>{closeMap();$('#fwBtn').click()}},
  {e:'🏆',n:'Streaks and leaderboard',d:'Come every day for a streak, earn candy coins, level up and unlock the Golden crown.',go:()=>{closeMap();openRewards()}},
+ {e:'🎰',n:'Lucky Dip',d:'Spin the Christmas prize wheel for 10 candy: win candy, a power card... or lose a little!',go:()=>goPlace('lottery')},
+ {e:'🧩',n:'Puzzle House',d:'Real jigsaw puzzles: drag pieces into the frame. Beat the target time to win 3x your candy.',go:()=>goPlace('puzzle')},
+ {e:'🎲',n:'Snakes and ladders',d:'4 players race for 3 minutes at the Game Cafe. Unlock it with candy.',go:()=>goPlace('snakes')},
+ {e:'🧸',n:'Claw machine',d:'At the Toy Arcade. Grab Christmas plushies and collect all 12 for a big bonus.',go:()=>goPlace('claw')},
+ {e:'🪂',n:'Parachute jump',d:'Jump from high above Snow Village and steer onto the target. Closer = more points!',go:()=>goPlace('para')},
  {e:'👋',n:'Find someone',d:'See who is online and go straight to them.',go:()=>{const on=$('#who').classList.add('on');$('#online').setAttribute('aria-expanded',true)}}];
 function openMap(first){mapFirst=!!first;drawMap();$('#mapGo').textContent=first?'Start exploring':'Close map';$('#mapView').classList.add('on');setTimeout(()=>$('#mapX').focus(),0)}
 function closeMap(){$('#mapView').classList.remove('on')}
@@ -2640,7 +2680,7 @@ function ownsSnowman(s){
 $('#sbRemove').onclick=()=>{
   $('#snowMenu').classList.remove('on');
   const distance=s=>Math.hypot(s.x-player.x,s.z-player.z);
-  const target=snowmen.filter(s=>ownsSnowman(s)&&distance(s)<=6).sort((a,b)=>distance(a)-distance(b))[0];
+  const target=snowmen.filter(s=>(isAdmin||ownsSnowman(s))&&distance(s)<=6).sort((a,b)=>distance(a)-distance(b))[0];
   if(!target){toast('Walk up to one of your own snowmen first.');return}
   mBody.innerHTML='<h2 id="mTitle">Remove your nearest snowman?</h2><p>This clears it from the town for everyone.</p><div class="btnrow"><button class="pbtn alt" id="smKeep">Keep it</button><button class="pbtn" id="smRemove">Remove snowman</button></div>';
   openModal();$('#smKeep').onclick=closeModal;
@@ -2648,7 +2688,7 @@ $('#sbRemove').onclick=()=>{
     const button=event.currentTarget;button.disabled=true;
     try{
       if(CLOUD){
-        const {data,error}=await sb.from('snowmen').delete().eq('id',target.id.slice(1)).eq('user_id',me.id).select('id');
+        const q=sb.from('snowmen').delete().eq('id',target.id.slice(1));const {data,error}=await (isAdmin?q:q.eq('user_id',me.id)).select('id');
         if(error)throw error;
         if(!data.length){refreshSnow();throw new Error('Removal was not permitted or the snowman is already gone.')}
         snowRevision++;
@@ -3141,9 +3181,9 @@ let wardrobeBack=null;
 function openWardrobe(){if(mode!=='walk'||!player.av)return;const o={...myOutfit};wardrobeBack={view,yaw:camYawWant,d:thirdD};setView('third');camYaw=camYawWant=player.ry;thirdD=5.5;camDist=5.5;
   const p=$('#wardrobe');p.classList.add('on');p.scrollTop=0;
   const sw=(name,cur)=>`<div class="sw2" role="group" aria-label="${name}">${OCOL.map(c=>`<button data-v="${c}" aria-label="${name} ${c}" aria-pressed="${c===cur}" style="background:${c}"></button>`).join('')}</div>`;
-  const render=()=>{p.querySelector('.wbody').innerHTML=`<label>Hat</label><div class="chips" data-k="hat">${HATS.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===o.hat}" class="${owns(k)?'':'locked'}">${owns(k)?'':'🔒 '}${n}${!owns(k)&&LOCK[k].c?` · ${LOCK[k].c}🍬`:''}</button>`).join('')}</div>
+  const render=()=>{p.querySelector('.wbody').innerHTML=`<label>Hat</label><div class="chips" data-k="hat">${HATS.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===o.hat}" class="${owns(k)?'':'locked'}">${owns(k)?'':'🔒 '}${n}${!owns(k)&&LOCK[k].lv?` · Lv ${LOCK[k].lv}`:''}</button>`).join('')}</div>
 <label>Hat colour</label>${sw('Hat colour',o.hc)}<label>Coat colour</label><div class="sw2" role="group" aria-label="Coat colour">${COLS.map(c=>`<button data-coat="${c}" aria-label="Coat ${c}" aria-pressed="${c===player.color}" style="background:${c}"></button>`).join('')}</div>
-<label>Scarf</label>${sw('Scarf',o.sc)}<label>Mittens</label>${sw('Mittens',o.mc)}<label>Extra</label><div class="chips" data-k="x">${EXTRAS.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===o.x}" class="${owns(k)?'':'locked'}">${owns(k)?'':'🔒 '}${n}${!owns(k)&&LOCK[k].c?` · ${LOCK[k].c}🍬`:''}</button>`).join('')}<p class="ap" id="wLockMsg"></p></div>`;
+<label>Scarf</label>${sw('Scarf',o.sc)}<label>Mittens</label>${sw('Mittens',o.mc)}<label>Extra</label><div class="chips" data-k="x">${EXTRAS.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===o.x}" class="${owns(k)?'':'locked'}">${owns(k)?'':'🔒 '}${n}${!owns(k)&&LOCK[k].lv?` · Lv ${LOCK[k].lv}`:''}</button>`).join('')}<p class="ap" id="wLockMsg"></p></div>`;
     p.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{if(!owns(b.dataset.v)){tryUnlock(b.dataset.v,render,$('#wLockMsg'));return}o[b.parentElement.dataset.k]=b.dataset.v;dressAvatar(player.av,o);render()});
     p.querySelectorAll('.sw2 button[data-v]').forEach(b=>b.onclick=()=>{const k={'Hat colour':'hc',Scarf:'sc',Mittens:'mc'}[b.parentElement.getAttribute('aria-label')];o[k]=b.dataset.v;dressAvatar(player.av,o);render()});
     p.querySelectorAll('[data-coat]').forEach(b=>b.onclick=()=>{player.color=b.dataset.coat;player.av.coat.color.set(player.color);render()})};
@@ -3213,12 +3253,12 @@ function skiGo(s,dt){
   s.air=s.air||0;s.vy=s.vy||0;s.boost=Math.max(0,(s.boost||0)-dt);s.bonus=s.bonus||0;
   if(s.tumble>0){s.tumble-=dt;s.v*=1-dt*2.5;st=0}
   s.th=Math.max(-1.1,Math.min(1.1,s.th-st*dt*(s.air>0?1:2.4)));if(!st)s.th*=1-dt*.8;
-  const top=19+(s.boost>0?7:0);s.v=Math.min(top,s.v+dt*(7*Math.cos(s.th)-.25*s.v+(s.boost>0?6:0)));
+  const top=SKID[skiDiff].top+(s.boost>0?7:0);s.v=Math.min(top,s.v+dt*(7*SKID[skiDiff].acc*Math.cos(s.th)-.25*s.v+(s.boost>0?6:0)));
   const pz=s.z;s.x+=Math.sin(s.th)*s.v*dt;s.z+=Math.cos(s.th)*s.v*dt;
   // soft edges: bounce off the flag line instead of ending the run
   const edge=s.x-trailX(s.z),lim=SKI.half-.8;if(Math.abs(edge)>lim){s.x=trailX(s.z)+Math.sign(edge)*lim;s.th*=-.3;s.v*=.75;if(!s.edgeT||s.t-s.edgeT>.8){s.edgeT=s.t;thud();setBubble(skier,'Whoa, stay in the flags!')}}
   // trees: tumble and lose speed, keep going
-  if(s.air<=.3&&!(s.tumble>0))for(const t of skiTrees)if((s.x-t.x)**2+(s.z-t.z)**2<1.45**2){s.tumble=1.1;s.v*=.3;s.spin=0;thud();setBubble(skier,'Oof!');break}
+  if(s.air<=.3&&!(s.tumble>0))for(const t of skiDiff==='h'?skiTrees.concat(hardTrees):skiTrees)if((s.x-t.x)**2+(s.z-t.z)**2<1.45**2){s.tumble=1.1;s.v*=.3;s.spin=0;thud();setBubble(skier,'Oof!');break}
   // ramps launch you
   for(const r of RAMPS)if(s.air<=0&&Math.abs(s.x-r.x)<2.3&&pz<r.z+2.2&&s.z>=r.z+2.2){s.vy=Math.max(5,s.v*.55);s.air=.01;s.spin=0;s.tricked=false;crinkle();setBubble(skier,'Wheee!')}
   if(s.air>0){s.air+=s.vy*dt;s.vy-=20*dt;
@@ -3233,7 +3273,7 @@ function skiGo(s,dt){
   const shown=Math.max(0,s.t-s.bonus);$('#skiStats').textContent=`${shown.toFixed(1)}s · ${s.got} presents · ${s.stars||0} stars${s.boost>0?' · BOOST':''}${racePlace(s)}`;
   if(s.z>=SKI.zb-1){s.state='done';s.t=Math.max(1,s.t-s.bonus);
     const prev=store.get('xv-ghostT',1e9);if(s.t<prev){store.set('xv-ghostT',s.t);store.set('xv-ghost',runPath);ghostPath=runPath}
-    for(let i=0;i<30;i++)puff(new THREE.Vector3(s.x+(rnd()-.5)*6,slopeY(s.z)+2+rnd()*3,s.z));raceResult(Math.round(s.t*1000));finishSki()}
+    for(let i=0;i<30;i++)puff(new THREE.Vector3(s.x+(rnd()-.5)*6,slopeY(s.z)+2+rnd()*3,s.z));gameScore('ski_'+skiDiff,Math.round(s.t*1000));awardAmt('ski'+skiDiff,{e:3,m:5,h:10}[skiDiff],6);raceResult(Math.round(s.t*1000));finishSki()}
 }
 function popSki(){const p=$('#skiPop');p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}
 $('#skiTrick').onclick=()=>{if(ski)ski.trickReq=true};
@@ -3258,6 +3298,7 @@ $('#acctBtn').onclick=()=>{
 <button class="mi" id="acG"><span class="fi" style="background:#c6dcf5"></span><span><b>Graphics: ${gfxLabel()}</b><small>Choose Smooth if the town feels slow on your laptop</small></span></button>
 <button class="mi" id="acS"><span class="fi" style="background:#e0506a"></span><span><b>Secret Santa</b><small>Your secret person and presents</small></span></button>
 <button class="mi" id="acO"><span class="fi" style="background:#3a2a32"></span><span><b>${me?'Sign out':'Change name'}</b><small>${me?'Leave the town on this device':'Start again with a different name'}</small></span></button></div>`;openModal();
+  if(isAdmin&&CLOUD){$('#acO').insertAdjacentHTML('beforebegin','<button class="mi" id="acX"><span class="fi" style="background:#9fc8ff"></span><span><b>Admin: remove all snowmen</b><small>Only you see this. Clears every snowman in town</small></span></button>');$('#acX').onclick=async()=>{if(!confirm('Remove EVERY snowman in town for everyone?'))return;const {error}=await sb.from('snowmen').delete().not('id','is',null);if(error){toast('Could not remove: '+error.message);return}snowRevision++;refreshSnow();closeModal();toast('All snowmen removed.')}}
   $('#acW').onclick=()=>{closeModal();openWardrobe()};$('#acR').onclick=()=>openRewards();$('#acG').onclick=()=>{cycleGfx();$('#acctBtn').click()};$('#acS').onclick=()=>openSanta();
   $('#acO').onclick=async()=>{if(me&&sb){await saveCloud();await sb.auth.signOut()}else{localStorage.removeItem('xv-me')}location.reload()}};
 
@@ -3465,7 +3506,7 @@ function openCarol(){
 $('#skiRestart').onclick=()=>{if(!ski)return;closeModal();startSki.again=true;startSki()};
 
 /* ===================== hide and seek ===================== */
-const HS={x:-12.5,z:1,hide:40000,seek:180000,reach:3.5};
+const HS={x:-12.5,z:1,hide:40000,seek:180000,reach:3,R:65,lv:2};
 const myHid=Math.random().toString(36).slice(2,10);extraP.hid=myHid;
 {const g=new THREE.Group();g.position.set(HS.x-1.4,0,HS.z);addTown(g);const pm=new THREE.Mesh(rbox(.3,3,.3,.08),M(0xc6dcf5));pm.position.y=1.5;g.add(pm);
   const t=canvasTex(512,160,(c,w,h)=>{c.fillStyle='#fffafb';rr(c,0,0,w,h,24);c.fill();c.fillStyle='#6a8fc8';c.font='700 50px Fraunces, serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Hide and Seek',w/2,h/2-18);c.fillStyle='#8c5a6b';c.font='600 30px Nunito, sans-serif';c.fillText('Start a game here',w/2,h/2+32)});
@@ -3476,12 +3517,15 @@ let hsJoined=null;// game id I am in (host or guest)
 let hsFound=[];// hids I found (seeker)
 let hsLastGame=null,hsGone=0,hsResultShown='';
 const byHid=()=>{const m=new Map();for(const [k,o] of others)if(o.hid)m.set(o.hid,o);return m};
-function hsGame(){if(!hsJoined)return null;if(hsHost&&hsHost.g===hsJoined)return {...hsHost,host:myHid};for(const o of others.values())if(o.hs&&o.hs.h&&o.hs.g===hsJoined)return {...o.hs,host:o.hid};return null}
+const HSL={1:{n:'Easy',r:35,hide:30000,seek:120000},2:{n:'Medium',r:65,hide:40000,seek:180000},3:{n:'Hard',r:105,hide:50000,seek:240000}};
+function hsSet(g){if(g){const L=HSL[g.lv]||HSL[2];HS.hide=L.hide;HS.seek=L.seek;HS.R=L.r;HS.lv=g.lv||2}return g}
+function hsGame(){if(!hsJoined)return null;if(hsHost&&hsHost.g===hsJoined)return hsSet({...hsHost,host:myHid});for(const o of others.values())if(o.hs&&o.hs.h&&o.hs.g===hsJoined)return hsSet({...o.hs,host:o.hid});return null}
 function hsMembers(gid){const list=[];if(hsJoined===gid)list.push({hid:myHid,name:player.name,me:true});for(const o of others.values())if(o.hs&&o.hs.g===gid&&o.hid)list.push({hid:o.hid,name:o.name,o});return list}
 function hsPhase(g){if(!g||g.st!=='play')return g?'lobby':null;const t=Date.now()-g.t0;return t<HS.hide?'hide':t<HS.hide+HS.seek?'seek':'over'}
 function hsPlaying(){if(!hsJoined)return false;const g=hsGame(),p=hsPhase(g);return (p==='hide'||p==='seek')&&g.pl.includes(myHid)}
-function hsPush(){if(hsHost)extraP.hs={g:hsHost.g,h:1,st:hsHost.st,t0:hsHost.t0||0,sk:hsHost.sk||'',pl:hsHost.pl||[]};else if(hsJoined)extraP.hs={g:hsJoined};else delete extraP.hs;extraP.hf=hsFound;send(true)}
-function hsLeave(){hsHost=null;hsJoined=null;hsFound=[];hsPush();$('#hsHud').classList.add('hidden');$('#hsCover').classList.add('hidden');showAllLabels();renderWho()}
+function hsPush(){if(hsHost)extraP.hs={g:hsHost.g,h:1,lv:hsHost.lv||2,st:hsHost.st,t0:hsHost.t0||0,sk:hsHost.sk||'',pl:hsHost.pl||[]};else if(hsJoined)extraP.hs={g:hsJoined};else delete extraP.hs;extraP.hf=hsFound;send(true)}
+const hsRing=new THREE.Mesh(new THREE.RingGeometry(.985,1,96),new THREE.MeshBasicMaterial({color:0x7fb6f0,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));hsRing.rotation.x=-PI/2;hsRing.position.set(-12.5,.08,1);hsRing.visible=false;scene.add(hsRing);
+function hsLeave(){hsRing.visible=false;hsHost=null;hsJoined=null;hsFound=[];hsPush();$('#hsHud').classList.add('hidden');$('#hsCover').classList.add('hidden');showAllLabels();renderWho()}
 function showAllLabels(){for(const o of others.values())o.av.label.visible=true}
 function openHS(){const g=hsGame();
   const wrap=h=>{mBody.innerHTML=`<p class="ey">Hide and seek</p><h2 id="mTitle">Hide and seek</h2>${h}`;openModal()};
@@ -3489,11 +3533,11 @@ function openHS(){const g=hsGame();
     const lobbies=[];for(const o of others.values())if(o.hs&&o.hs.h&&o.hs.st==='lobby')lobbies.push(o);
     wrap(`<p>One person is the seeker. Everyone else gets 40 seconds to hide anywhere in town, even inside a shop. Then the seeker has 3 minutes to find them all. While you play, Find, teleports and name tags are switched off.</p>
 ${lobbies.length?`<div class="menu">${lobbies.map(o=>`<button class="mi" data-j="${esc(o.hs.g)}"><span class="fi" style="background:#c6dcf5"></span><span><b>Join ${esc(o.name)}'s game</b><small>${hsMembers(o.hs.g).length} in the group so far</small></span></button>`).join('')}</div>`:''}
-<button class="pbtn" id="hsNew">Start a new game</button>`);
+<p class="ap">Pick a level to start a new game. Harder = bigger play area, longer time, more points.</p><div class="btnrow">${[1,2,3].map(l=>`<button class="pbtn${l>1?' alt':''}" data-lv="${l}">${HSL[l].n} · x${l} points</button>`).join('')}</div>`);
     mBody.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{hsJoined=b.dataset.j;hsFound=[];hsPush();chime(1568);openHS()});
-    $('#hsNew').onclick=()=>{const gid=Math.random().toString(36).slice(2,9);hsHost={g:gid,st:'lobby'};hsJoined=gid;hsFound=[];hsPush();toast('Game made! Tell everyone to tap Hide and Seek on the map to join.');openHS()};return}
+    mBody.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const gid=Math.random().toString(36).slice(2,9);hsHost={g:gid,st:'lobby',lv:+b.dataset.lv};hsJoined=gid;hsFound=[];hsPush();toast('Game made! Tell everyone to tap Hide and Seek on the map to join.');openHS()});return}
   const mem=hsMembers(g.g),host=!!hsHost;
-  if(hsPhase(g)==='lobby'){wrap(`<p>Your group (${mem.length}):</p><ol class="board">${mem.map(m=>`<li><span>${esc(m.name)}${m.me?' (you)':''}</span>${m.hid===g.host?'<b>host</b>':''}</li>`).join('')}</ol>
+  if(hsPhase(g)==='lobby'){wrap(`<p><b>${HSL[g.lv||2].n} level</b> · play area ${HSL[g.lv||2].r} m around the sign · ${HSL[g.lv||2].seek/60000} min to seek</p><p>Your group (${mem.length}):</p><ol class="board">${mem.map(m=>`<li><span>${esc(m.name)}${m.me?' (you)':''}</span>${m.hid===g.host?'<b>host</b>':''}</li>`).join('')}</ol>
 ${host?`<p class="ap">Wait for everyone to join, then start. One seeker is picked at random.</p><button class="pbtn" id="hsStart" ${mem.length<2?'disabled':''}>${mem.length<2?'Need at least 2 people':`Start the game (${mem.length} players)`}</button>`:'<p class="ap">Waiting for the host to start...</p>'}
 <button class="pbtn alt" id="hsOut">Leave the group</button>`);
     if($('#hsStart'))$('#hsStart').onclick=()=>{const m=hsMembers(g.g);if(m.length<2)return;const sk=m[Math.floor(Math.random()*m.length)].hid;hsHost={...hsHost,st:'play',t0:Date.now()+2500,sk,pl:m.map(x=>x.hid)};hsPush();closeModal()};
@@ -3507,7 +3551,7 @@ function updateHS(){
   const ph=hsPhase(g);if(ph==='lobby'){if(hsWasPhase&&hsWasPhase!=='lobby'){showAllLabels()}hsWasPhase='lobby';$('#hsHud').classList.add('hidden');return}
   if(!g.pl.includes(myHid)){return}
   const H=byHid(),now=Date.now(),seekerMe=g.sk===myHid,seeker=seekerMe?null:H.get(g.sk);
-  if(!seekerMe&&!seeker&&ph!=='over'){toast('The seeker left, game over.');if(hsHost){hsHost={g:hsHost.g,st:'lobby'};hsPush()}return}
+  if(!seekerMe&&!seeker&&ph!=='over'){toast('The seeker left, game over.');if(hsHost){hsHost={g:hsHost.g,st:'lobby',lv:hsHost.lv};hsPush()}return}
   const found=seekerMe?hsFound:(seeker&&seeker.hf)||[],hiders=g.pl.filter(h=>h!==g.sk),left=hiders.filter(h=>!found.includes(h));
   // game starts: everyone meets at the hide and seek sign
   if(hsWasPhase!=='hide'&&hsWasPhase!=='seek'&&ph==='hide'){closeModal();if(mode!=='walk'){if(mode==='sleigh')leaveSleigh()}player.x=HS.x+(Math.random()-.5)*3;player.z=HS.z+2+Math.random()*2;player.vx=player.vz=0;path=null;hsFound=[];hsResultShown='';hsPush();
@@ -3517,6 +3561,8 @@ function updateHS(){
   for(const [hid,o] of H)if(g.pl.includes(hid))o.av.label.visible=ph==='over'||found.includes(hid)||hid===g.sk;
   const hud=$('#hsHud'),txt=$('#hsTxt'),fb=$('#hsFound');hud.classList.remove('hidden');
   const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  if((ph==='hide'&&!seekerMe)||ph==='seek'){const dx=player.x-HS.x,dz=player.z-HS.z,d=Math.hypot(dx,dz);if(mode==='walk'&&d>HS.R){player.x=HS.x+dx/d*(HS.R-.5);player.z=HS.z+dz/d*(HS.R-.5);player.vx=player.vz=0;path=null;if(!updateHS.zt||now-updateHS.zt>3000){updateHS.zt=now;toast('That is outside the play area! Stay inside the blue ring.')}}}
+  hsRing.visible=ph==='hide'||ph==='seek';hsRing.scale.setScalar(HS.R);
   if(ph==='hide'){const t=HS.hide-(now-g.t0);txt.textContent=seekerMe?`Counting... ${Math.ceil(t/1000)}`:`Hide! Seeker comes in ${Math.ceil(t/1000)}s`;fb.hidden=true;
     if(seekerMe){$('#hsCover').classList.remove('hidden');$('#hsCount').textContent=Math.max(0,Math.ceil(t/1000));player.x=HS.x;player.z=HS.z+2.5;player.vx=player.vz=0;path=null}}
   else $('#hsCover').classList.add('hidden');
@@ -3526,14 +3572,14 @@ function updateHS(){
     txt.textContent=seekerMe?`Seek! ${mmss(t)} · found ${found.length}/${hiders.length}`:found.includes(myHid)?`You were found! ${found.length}/${hiders.length} found · ${mmss(t)}`:`Stay hidden! ${mmss(t)} · ${left.length} still hiding`;
     if(!seekerMe&&found.includes(myHid)&&!updateHS.toldFound){updateHS.toldFound=1;toast('You were found!');setBubble(player.av,'Aww, you found me!')}
     if(seekerMe){let best=null,bd=HS.reach;for(const h of left){const o=H.get(h);if(!o)continue;const d=Math.hypot(o.x-player.x,o.z-player.z);if(d<bd&&(o.inShop===(mode==='shop'))){bd=d;best={h,o}}}
-      fb.hidden=!best;if(best){fb.textContent=`Found ${best.o.name}!`;fb.onclick=()=>{if(!hsFound.includes(best.h)){hsFound.push(best.h);hsPush();chime(2093);setBubble(player.av,`Found you, ${best.o.name}!`)}}}}
+      fb.hidden=true;if(best&&!hsFound.includes(best.h)){hsFound.push(best.h);hsPush();chime(2093);setBubble(player.av,`Found you, ${best.o.name}!`);toast(`You found ${best.o.name}!`)}}
     else fb.hidden=true}
   if(ph==='over'||(ph==='seek'&&left.length===0)){fb.hidden=true;const key=g.g+':'+g.t0;if(hsResultShown!==key){hsResultShown=key;updateHS.toldFound=0;showAllLabels();
-      const sn=seekerMe?player.name:(seeker?seeker.name:'The seeker'),win=left.length===0;award('hs_play');if((seekerMe&&win)||(!seekerMe&&left.includes(myHid)))award('hs_win');const nm=h=>h===myHid?player.name:(H.get(h)?.name||'Someone');
+      const sn=seekerMe?player.name:(seeker?seeker.name:'The seeker'),win=left.length===0;{const P=HS.lv||2,pts=seekerMe?found.length*5*P+(win?15*P:0):(left.includes(myHid)?20*P:5*P);if(pts){awardAmt('hs',pts,10);gameScore('hs',pts)}}const nm=h=>h===myHid?player.name:(H.get(h)?.name||'Someone');
       mBody.innerHTML=`<p class="ey">Hide and seek</p><h2 id="mTitle">${win?`${esc(sn)} found everyone!`:'The hiders win!'}</h2>
 ${left.length?`<p>Never found: <b>${left.map(h=>esc(nm(h))).join(', ')}</b></p>`:''}${found.length?`<p class="ap">Found: ${found.map(h=>esc(nm(h))).join(', ')}</p>`:''}
 <div class="btnrow">${hsHost?'<button class="pbtn" id="hsAgain">Play again</button>':''}<button class="pbtn alt" id="hsBye">Leave the game</button></div>`;openModal();chime(win?2093:1568);
-      if(hsHost){hsHost={g:hsHost.g,st:'lobby'};hsPush()}
+      if(hsHost){hsHost={g:hsHost.g,st:'lobby',lv:hsHost.lv};hsPush()}
       if($('#hsAgain'))$('#hsAgain').onclick=()=>openHS();$('#hsBye').onclick=()=>{hsLeave();closeModal()};
       $('#hsHud').classList.add('hidden');$('#hsCover').classList.add('hidden')}}
 }
@@ -3550,15 +3596,15 @@ const PROG0={coins:0,xp:0,streak:0,best:0,last:'',days:[],daily:{d:'',n:{}},owne
 const loadProg=()=>{const p={...PROG0,...(store.get('xv-prog',null)||{})};p.days=Array.isArray(p.days)?p.days:[];p.owned=Array.isArray(p.owned)?p.owned:[];p.daily=p.daily&&p.daily.n?p.daily:{d:'',n:{}};return p};
 let prog=loadProg(),checkedIn=false;
 const LOCK={antlers:{c:40,n:'Reindeer antlers'},tophat:{c:60,n:'Top hat'},glasses:{c:30,n:'Round glasses'},bell:{c:25,n:'Jingle bell'},wings:{c:80,n:'Angel wings'},crown:{streak:7,n:'Golden crown'},star:{days:15,n:'Christmas star'}};
-const owns=k=>{const l=LOCK[k];if(!l)return true;if(prog.owned.includes(k))return true;if(l.streak)return prog.best>=l.streak;if(l.days)return prog.days.length>=l.days;return false};
+const owns=k=>{const l=LOCK[k];if(!l)return true;if(prog.owned.includes(k))return true;if(l.lv)return levelOf(prog.xp)>=l.lv;if(l.streak)return prog.best>=l.streak;if(l.days)return prog.days.length>=l.days;return false};
 function saveProg(){store.set('xv-prog',prog);extraP.lv=[levelOf(prog.xp),prog.streak];renderProg();clearTimeout(saveProg.t);saveProg.t=setTimeout(pushStats,4000)}
-function renderProg(){const c=$('#progChip');if(!c)return;c.classList.toggle('hidden',!joined||mode!=='walk');const L=levelOf(prog.xp);c.innerHTML=`<span title="Day streak">🔥 ${prog.streak}</span><span title="Candy coins">🍬 ${prog.coins}</span><span title="Level">Lv ${L}</span>`;
+function renderProg(){const c=$('#progChip');if(!c)return;c.classList.toggle('hidden',!joined||mode!=='walk');const L=levelOf(prog.xp);c.innerHTML=`<span id="progAct" hidden></span><span title="Day streak">🔥 ${prog.streak}</span><span title="Candy coins">🍬 ${prog.coins}</span><span title="Level">Lv ${L}</span>`;
   const tc=$('#taskCard');const r=tc&&!tc.classList.contains('hidden')?tc.getBoundingClientRect():null;c.style.top=(r&&r.height?r.bottom+8:136)+'px'}
 addEventListener('resize',renderProg);
 function gainPop(n){const p=$('#coinPop');p.textContent=`+${n} 🍬`;p.classList.remove('go');void p.offsetWidth;p.classList.add('go');const r=$('#progChip').getBoundingClientRect();p.style.left=r.right+6+'px';p.style.top=r.top+'px'}
 function award(reason){const amt=REW[reason];if(!amt||!joined)return;const d=MYT_DAY();if(prog.daily.d!==d)prog.daily={d,n:{}};
   const n=prog.daily.n[reason]||0;if(COINCAP[reason]?n*amt>=COINCAP[reason]:n>=5)return;prog.daily.n[reason]=n+1;
-  const before=levelOf(prog.xp);prog.coins+=amt;prog.xp+=amt;saveProg();gainPop(amt);
+  if(dblOn())amt*=2;const before=levelOf(prog.xp);prog.coins+=amt;prog.xp+=amt;saveProg();gainPop(amt);
   const after=levelOf(prog.xp);if(after>before){setTimeout(()=>{toast(`Level up! You are now Lv ${after}: ${lvlName(after)}`);chime(2093);setTimeout(()=>chime(2637),180);setBubble(player.av,`Level ${after}!`)},600)}}
 function dayStr(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function dailyCheckin(){if(checkedIn||!joined)return;checkedIn=true;prog=loadProg();
@@ -3567,22 +3613,33 @@ function dailyCheckin(){if(checkedIn||!joined)return;checkedIn=true;prog=loadPro
   const y=myt();y.setDate(y.getDate()-1);prog.streak=prog.last===dayStr(y)?prog.streak+1:1;prog.best=Math.max(prog.best,prog.streak);prog.last=today;if(!prog.days.includes(today))prog.days.push(today);
   const bonus=10+5*Math.min(prog.streak-1,8);prog.coins+=bonus;prog.xp+=bonus;saveProg();
   setTimeout(()=>{gainPop(bonus);if(modalOpen()){toast(`Day ${prog.streak} streak! +${bonus} 🍬`);return}openRewards(`<div class="streakhi"><b>🔥 ${prog.streak} day streak!</b><span>+${bonus} candy coins for coming back today</span></div>`)},2600)}
-setInterval(()=>{if(joined&&!checkedIn)dailyCheckin();renderProg()},1500);
+setInterval(()=>{if(joined&&!checkedIn)dailyCheckin();renderProg();
+  if(joined&&checkedIn&&mode==='walk'&&!store.get('xv-news-25',false)&&!modalOpen()){if(!newsWait)newsWait=Date.now();if(Date.now()-newsWait>5000){store.set('xv-news-25',true);
+    mBody.innerHTML=`<p class="ey">New in Christmas Town</p><h2 id="mTitle">The town got bigger!</h2><ul class="newsl">
+<li><b>Snow Village</b> is open east of the main street: new houses, chalets, igloos and three new places to play.</li>
+<li><b>Lucky Dip</b>, <b>Puzzle House</b> and <b>Snakes and ladders</b> at the Game Cafe.</li>
+<li><b>Hide and seek</b> now has 3 levels, and you're found as soon as the seeker gets close. Run!</li>
+<li><b>Ski</b> has green, blue and black runs, each with a leaderboard.</li>
+<li><b>Power cards</b>: lucky charm, speed boots and double candy. New clothes now unlock as you level up.</li>
+<li>Reach 1st, 2nd or 3rd on any leaderboard when you play and win bonus candy.</li>
+<li>One more thing: the elves were in a hurry this week, and a few of their deliveries never made it to Santa's sack. Keep your eyes open on your walks around town. If something glimmers in a quiet corner, it might just be yours today.</li></ul>`;openModal()}}},1500);let newsWait=0;
 function calStrip(){const out=[];const today=MYT_DAY();for(let d=4;d<=25;d++){const k=`2026-12-${String(d).padStart(2,'0')}`,on=prog.days.includes(k);out.push(`<i class="${on?'on':''} ${k===today?'today':''} ${d===25?'xmas':''}" title="${d} Dec">${d===25?'🎁':on?'⭐':d}</i>`)}return `<div class="cal">${out.join('')}</div>`}
 function openRewards(top=''){const L=levelOf(prog.xp),a=lvlNeed(L),b=lvlNeed(L+1),pct=Math.round((prog.xp-a)/(b-a)*100);
-  const unlocks=Object.entries(LOCK).map(([k,l])=>{const have=owns(k);const how=l.c?`${l.c} 🍬`:l.streak?`${l.streak}-day streak`:`Visit ${l.days} days`;
-    return `<button class="mi" data-u="${k}" ${have?'aria-pressed="true"':''}><span class="fi" style="background:${have?'#8fe3c0':'#f3d1dc'}"></span><span><b>${have?'':'🔒 '}${l.n}</b><small>${have?'Yours! Wear it in the Wardrobe':l.c?`Buy for ${how}`:`Unlock: ${how}`}</small></span></button>`}).join('');
+  const unlocks=Object.entries(LOCK).map(([k,l])=>{const have=owns(k);const how=l.lv?`Reach level ${l.lv}`:l.c?`${l.c} 🍬`:l.streak?`${l.streak}-day streak`:`Visit ${l.days} days`;
+    return `<button class="mi" data-u="${k}" ${have?'aria-pressed="true"':''}><span class="fi" style="background:${have?'#8fe3c0':'#f3d1dc'}"></span><span><b>${have?'':'🔒 '}${l.n}</b><small>${have?'Yours! Wear it in the Wardrobe':`Unlock: ${how}`}</small></span></button>`}).join('');
   mBody.innerHTML=`<p class="ey">Your Christmas journey</p><h2 id="mTitle">Lv ${L} · ${esc(lvlName(L))}</h2>${top}
 <div class="xpbar"><i style="width:${pct}%"></i></div><p class="ap">${prog.xp} XP · ${b-prog.xp} more to Lv ${L+1} · 🍬 ${prog.coins} candy coins</p>
 <h3 class="playh" style="text-align:left;font-size:18px">🔥 ${prog.streak} day streak <small style="font:600 13px Nunito,sans-serif;color:#8c5a6b">best ${prog.best}</small></h3>${calStrip()}
 <p class="ap">Come back every day until Christmas! A 7-day streak unlocks the Golden crown, and visiting 15 days unlocks the Christmas star.</p>
-<h3 class="playh" style="text-align:left;font-size:18px">Unlock with candy coins</h3><div class="menu">${unlocks}</div>
+<h3 class="playh" style="text-align:left;font-size:18px">Clothes you unlock by levelling up</h3><div class="menu">${unlocks}</div>
 <p class="ap">Earn coins: daily visit (more for longer streaks), today's task +25, hide and seek win +15, duets +8, photos, gifts, sleigh rides, ski runs, snowball hits and more.</p>
-<div class="btnrow"><button class="pbtn" id="rwBoard">Town leaderboard</button><button class="pbtn alt" id="rwWard">Wardrobe</button></div><p class="authmsg" id="rwMsg"></p>`;openModal();
+<h3 class="playh" style="text-align:left;font-size:18px">Power cards</h3>${cardsHtml()}
+<div class="btnrow"><button class="pbtn" id="rwBoard">Town leaderboard</button><button class="pbtn" id="rwGames">Game leaderboards</button><button class="pbtn alt" id="rwWard">Wardrobe</button></div><p class="authmsg" id="rwMsg"></p>`;openModal();
   mBody.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>tryUnlock(b.dataset.u,()=>openRewards(),$('#rwMsg')));
-  $('#rwBoard').onclick=openBoard;$('#rwWard').onclick=()=>{closeModal();openWardrobe()}}
+  $('#rwBoard').onclick=openBoard;$('#rwGames').onclick=()=>openGameBoard();wireCards(mBody,()=>openRewards());$('#rwWard').onclick=()=>{closeModal();openWardrobe()}}
 function tryUnlock(k,after,msgEl){const l=LOCK[k];if(!l||owns(k)){after&&after();return}
   const say=t=>msgEl?msgEl.textContent=t:toast(t);
+  if(l.lv){say(`Reach level ${l.lv} to unlock the ${l.n}. You're level ${levelOf(prog.xp)} - play games and do tasks to level up!`);return}
   if(l.streak){say(`Keep coming back! A ${l.streak}-day streak unlocks the ${l.n}. You're on ${prog.streak}.`);return}
   if(l.days){say(`Visit the town on ${l.days} different days to unlock the ${l.n}. You've visited ${prog.days.length}.`);return}
   if(prog.coins<l.c){say(`The ${l.n} costs ${l.c} 🍬. You have ${prog.coins}. Play games and do tasks to earn more!`);return}
@@ -3675,6 +3732,305 @@ function tidyPins(){const box=$('#mapBox'),B=box.getBoundingClientRect();if(!B.w
     for(const a of['r','l','u','d']){p.dataset.a=a;const r=p.getBoundingClientRect();if(!hit(r)&&inside(r)){placed.push(r);ok=true;break}}
     if(!ok){p.dataset.a='r';p.classList.add('compact');placed.push(p.querySelector('i').getBoundingClientRect())}}}
 
+/* ===================== v25: power cards, daily-limited awards with any amount ===================== */
+const CARDS={lucky:{n:'Lucky charm',e:'🍀',c:30,d:'Your next 3 Lucky Dip draws can never lose candy.'},boots:{n:'Speed boots',e:'⚡',c:40,d:'Run 60% faster for 3 minutes. Great for hide and seek!'},dbl:{n:'Double candy',e:'✨',c:60,d:'Everything you earn is doubled for 10 minutes.'}};
+function progExtras(){prog.cards=prog.cards||{lucky:0,boots:0,dbl:0};prog.act=prog.act||{boots:0,dbl:0};prog.luck=prog.luck||0;prog.scores=prog.scores||{};prog.boxes=prog.boxes||{d:'',o:[]};return prog}
+progExtras();
+const dblOn=()=>progExtras().act.dbl>Date.now();
+const speedMul=()=>progExtras().act.boots>Date.now()?1.6:1;
+function awardAmt(reason,amt,maxTimes=8){if(!joined||!amt)return 0;progExtras();const d=MYT_DAY();if(prog.daily.d!==d)prog.daily={d,n:{}};
+  const n=prog.daily.n[reason]||0;if(n>=maxTimes)return 0;prog.daily.n[reason]=n+1;if(dblOn())amt*=2;
+  const before=levelOf(prog.xp);prog.coins+=amt;prog.xp+=amt;saveProg();gainPop(amt);const after=levelOf(prog.xp);
+  if(after>before)setTimeout(()=>{toast(`Level up! You are now Lv ${after}: ${lvlName(after)}. New clothes may be unlocked in the Wardrobe!`);chime(2093);setTimeout(()=>chime(2637),180)},600);return amt}
+function spend(n,what){progExtras();if(prog.coins<n){toast(`${what} costs ${n} 🍬. You have ${prog.coins}.`);return false}prog.coins-=n;saveProg();return true}
+function buyCard(k){const c=CARDS[k];if(!spend(c.c,c.n))return false;prog.cards[k]++;saveProg();chime(2093);toast(`${c.e} ${c.n} added to your cards!`);return true}
+function useCard(k){progExtras();if(!prog.cards[k]){toast('You have none of these cards yet.');return}prog.cards[k]--;
+  if(k==='lucky')prog.luck+=3;if(k==='boots')prog.act.boots=Math.max(Date.now(),prog.act.boots)+180000;if(k==='dbl')prog.act.dbl=Math.max(Date.now(),prog.act.dbl)+600000;
+  saveProg();chime(2093);toast(`${CARDS[k].e} ${CARDS[k].n} is on!`)}
+function cardsHtml(){progExtras();return `<div class="menu">${Object.entries(CARDS).map(([k,c])=>`<div class="mi cardrow"><span class="pe">${c.e}</span><span style="flex:1"><b>${c.n} · you have ${prog.cards[k]}</b><small>${c.d}</small></span><button class="pbtn alt" data-buy="${k}">Buy ${c.c} 🍬</button><button class="pbtn" data-use="${k}" ${prog.cards[k]?'':'disabled'}>Use</button></div>`).join('')}</div>`}
+function wireCards(root,again){root.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{if(buyCard(b.dataset.buy))again()});root.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{useCard(b.dataset.use);again()})}
+function activeTxt(){progExtras();const now=Date.now(),t=[];const mm=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  if(prog.act.boots>now)t.push('⚡'+mm(prog.act.boots-now));if(prog.act.dbl>now)t.push('✨'+mm(prog.act.dbl-now));if(prog.luck)t.push('🍀'+prog.luck);return t.join(' ')}
+setInterval(()=>{const a=$('#progAct');if(a){const t=activeTxt();a.textContent=t;a.hidden=!t}},1000);
+
+/* ---------- scores and leaderboards for every game ---------- */
+const GAMES=[['ski_e','Ski · Green run (easy)','t'],['ski_m','Ski · Blue run (medium)','t'],['ski_h','Ski · Black run (hard)','t'],['pz_1','Puzzle 1 · Easy','t'],['pz_2','Puzzle 2','t'],['pz_3','Puzzle 3','t'],['pz_4','Puzzle 4','t'],['pz_5','Puzzle 5 · Expert','t'],['snakes','Snakes and ladders · wins','n'],['para','Parachute · best landing','n'],['claw','Claw machine · plushies collected','n'],['hs','Hide and seek · points','n'],['lucky','Lucky Dip · biggest win','n']];
+const gameLow=g=>g.startsWith('ski_')||g.startsWith('pz_');
+const gameAdd=g=>g==='snakes'||g==='hs';
+function gameScore(g,v){progExtras();const s=prog.scores;if(gameAdd(g))s[g]=(s[g]||0)+v;else if(gameLow(g))s[g]=s[g]?Math.min(s[g],v):v;else s[g]=Math.max(s[g]||0,v);saveProg();
+  const check=()=>rankBonus(g);if(sb&&me)sb.rpc('town_game_score',{game:g,score:Math.round(v)}).then(check,()=>{});else check()}
+async function rankBonus(g){progExtras();prog.ranks=prog.ranks||{};try{const rows=await gameRows(g);const i=rows.findIndex(r=>r.me);if(i<0||i>2)return;
+  const prev=prog.ranks[g]||99;if(i+1>=prev)return;prog.ranks[g]=i+1;saveProg();const n=GAMES.find(x=>x[0]===g)?.[1]||g;
+  const got=awardAmt('rank',[30,20,10][i],50);if(got){toast(`You're ${['1st','2nd','3rd'][i]} on the ${n} leaderboard! +${got} 🍬`);chime(2637)}}catch(e){}}
+const fmtScore=(g,v)=>gameLow(g)?(v/1000).toFixed(1)+' s':g==='lucky'?v+' 🍬':String(v);
+async function gameRows(g){if(sb&&me){const {data}=await sb.from('game_scores').select('user_id,score').eq('game',g).order('score',{ascending:gameLow(g)}).limit(20);const rows=data||[];const ids=rows.map(r=>r.user_id);
+    const {data:pf}=ids.length?await sb.from('profiles').select('id,name').in('id',ids):{data:[]};return rows.map(r=>({name:(pf||[]).find(p=>p.id===r.user_id)?.name||'Someone',v:r.score,me:r.user_id===me.id}))}
+  const v=progExtras().scores[g];return v?[{name:player.name,v,me:true}]:[]}
+async function openGameBoard(g='ski_m',back){const sel=GAMES.map(([k,n])=>`<option value="${k}" ${k===g?'selected':''}>${n}</option>`).join('');
+  mBody.innerHTML=`<p class="ey">Leaderboards</p><h2 id="mTitle">Top players</h2><select id="gbSel" class="gbsel" aria-label="Choose a game">${sel}</select><ol class="board" id="gbList"><li>Loading...</li></ol>
+<p class="ap">Get into the top 3 when you play and win bonus candy: 1st +30, 2nd +20, 3rd +10. Climb higher later and you get the bonus for your new place too.</p><div class="btnrow"><button class="pbtn alt" id="gbBack">Back</button></div>`;openModal();
+  const fill=async k=>{const rows=await gameRows(k);$('#gbList').innerHTML=rows.map((r,i)=>`<li${r.me?' class="meRow"':''}><span>${['🥇','🥈','🥉'][i]||''} ${esc(r.name)}${r.me?' (you)':''}</span><b>${fmtScore(k,r.v)}</b></li>`).join('')||'<li>Nobody yet. Be the first!</li>'};
+  fill(g);$('#gbSel').onchange=e=>fill(e.target.value);$('#gbBack').onclick=()=>back?back():openRewards()}
+async function top3Bonus(){if(!sb||!me)return;progExtras();const d=MYT_DAY();if(prog.top3day===d)return;prog.top3day=d;saveProg();
+  try{const {data}=await sb.from('game_scores').select('user_id,game,score').limit(3000);let bonus=0,names=[];
+    for(const [g,n] of GAMES){const rows=(data||[]).filter(r=>r.game===g).sort((a,b)=>gameLow(g)?a.score-b.score:b.score-a.score).slice(0,3);const i=rows.findIndex(r=>r.user_id===me.id);if(i>=0){bonus+=[30,20,10][i];names.push(`${['1st','2nd','3rd'][i]} in ${n}`)}}
+    if(bonus){awardAmt('top3',bonus,1);toast(`Top player bonus! ${names.slice(0,3).join(', ')}${names.length>3?'...':''} +${bonus} 🍬`)}}catch(e){}}
+
+/* ---------- closet: new clothes unlock with levels ---------- */
+Object.assign(LOCK,{antlers:{lv:2,n:'Reindeer antlers'},glasses:{lv:3,n:'Round glasses'},bell:{lv:3,n:'Jingle bell'},tophat:{lv:4,n:'Top hat'},wings:{lv:6,n:'Angel wings'}});
+
+/* ===================== the new Snow Village district (east of town) ===================== */
+const VIL={x0:74,x1:152,z0:-36,z1:56};
+const DTREE=[];
+{const bld=(x,z,face,o)=>{const b=building({w:8,d:7,h:6,...o});b.g.position.set(x,0,z);b.g.rotation.y=FACE[face];addTown(b.g);b.g.updateMatrixWorld(true);
+    const sx=face[1]==='x'?7:8,sz=face[1]==='x'?8:7;obstacles.push({box:1,minx:x-sx/2-.3,maxx:x+sx/2+.3,minz:z-sz/2-.3,maxz:z+sz/2+.3});camBlock.push(new THREE.Box3().setFromObject(b.g));return b};
+  const front=(x,z,face,dist=5.2)=>{const f=FACE[face];return new THREE.Vector3(x+Math.sin(f)*dist,0,z+Math.cos(f)*dist)};
+  paved(78,10,113,0);paved(8,84,113,10);paved(20,14,113,50);
+  bld(92,-10,'+z',{col:0xfbe7a1,sign:'Lucky Dip',roof:'gable',awn:'red',style:'cottage'});interact.push({type:'lottery',pos:front(92,-10,'+z')});
+  bld(92,10,'-z',{col:0xd9c8f0,sign:'Puzzle House',roof:'gable',awn:'blue',style:'gothic',h:7});interact.push({type:'puzzle',pos:front(92,10,'-z')});
+  bld(134,-10,'+z',{col:0xbfe5d3,sign:'Game Cafe',roof:'flat',awn:'red',style:'townhouse'});interact.push({type:'snakes',pos:front(134,-10,'+z')});
+  const HC2=[0xf7c6d0,0xc6dcf5,0xfbd3b8,0xfff1f4,0xf4a7b9,0xbfe5d3,0xfbe7a1];let k=0;const hs=(x,z,f,st)=>bld(x,z,f,{col:HC2[k++%HC2.length],kind:'house',roof:'gable',style:st,h:5.5+rnd()*2});
+  hs(104,-10,'+z','gingerbread');hs(122,-10,'+z','cabin');bld(146,-10,'+z',{col:0xf4a7b9,sign:'Toy Arcade',roof:'flat',awn:'blue',style:'bakeryfront'});interact.push({type:'claw',pos:front(146,-10,'+z')});hs(104,10,'-z','cottage');hs(122,10,'-z','gingerbread');hs(134,10,'-z','gothic');
+  hs(104,24,'+x','townhouse');hs(122,24,'-x','cottage');hs(104,-24,'+x','cabin');hs(122,-24,'-x','gothic');
+  // A-frame chalets
+  const chalet=(x,z,face,col)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=FACE[face];addTown(g);
+    const sh=new THREE.Shape();sh.moveTo(-4,0);sh.lineTo(0,8);sh.lineTo(4,0);sh.lineTo(-4,0);const body=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:7,bevelEnabled:false}),M(col));body.position.z=-3.5;body.castShadow=true;g.add(body);
+    const roofL=new THREE.Mesh(box(.5,9.2,7.6),M(0xfffaf7));roofL.position.set(-2.05,4,0);roofL.rotation.z=-.46;g.add(roofL);const roofR=roofL.clone();roofR.position.x=2.05;roofR.rotation.z=.46;g.add(roofR);
+    const win=new THREE.Mesh(new THREE.CircleGeometry(1.1,20),glow(0xffd9b0,1.2));win.position.set(0,4.6,3.55);g.add(win);const door=new THREE.Mesh(box(1.4,2.2,.1),M(0x8c5a6b));door.position.set(0,1.1,3.55);g.add(door);
+    obstacles.push({box:1,minx:x-4.3,maxx:x+4.3,minz:z-4.3,maxz:z+4.3});camBlock.push(new THREE.Box3().setFromObject(g))};
+  chalet(104,38,'+x',0xf4a7b9);chalet(122,38,'-x',0xc6dcf5);chalet(146,32,'-z',0xfbe7a1);
+  // igloos
+  const igloo=(x,z,r,face)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=FACE[face];addTown(g);const W=M(0xf7fbff);
+    const d=new THREE.Mesh(new THREE.SphereGeometry(r,24,14,0,PI*2,0,PI/2),W);d.castShadow=true;g.add(d);const t=new THREE.Mesh(new THREE.CylinderGeometry(r*.38,r*.38,r*.7,16,1,false,0,PI),W);t.rotation.set(PI/2,0,PI/2);t.position.set(0,0,r*.9);g.add(t);
+    const dr=new THREE.Mesh(new THREE.CircleGeometry(r*.3,16,0,PI),glow(0xffc896,1.3));dr.position.set(0,.02,r*1.26);g.add(dr);obstacles.push({x,z,r:r+.4})};
+  igloo(146,12,3.6,'-z');igloo(134,-24,3.2,'+x');igloo(146,-26,3.4,'+z');
+  // pine trees around the edges
+  const TG=new THREE.ConeGeometry(2,5,8),TM=M(0x9fd6bf),SN=M(0xffffff);
+  for(let i=0;i<34;i++){const x=VIL.x0+4+rnd()*(VIL.x1-VIL.x0-6),z=VIL.z0+2+rnd()*(VIL.z1-VIL.z0-4);let ok=true;
+    for(const o of obstacles){if(o.box?(x>o.minx-2.5&&x<o.maxx+2.5&&z>o.minz-2.5&&z<o.maxz+2.5):(Math.hypot(x-o.x,z-o.z)<o.r+2.5)){ok=false;break}}
+    if(!ok||Math.abs(z)<7||Math.abs(x-113)<6||(z>42&&Math.abs(x-113)<12))continue;
+    const t=new THREE.Mesh(TG,TM);t.position.set(x,2.6,z);t.castShadow=true;addTown(t);const c=new THREE.Mesh(new THREE.ConeGeometry(1,1.6,8),SN);c.position.set(x,4.6,z);addTown(c);obstacles.push({x,z,r:1.4})}
+  // welcome arch
+  const ar=new THREE.Group();ar.position.set(79,0,0);ar.rotation.y=PI/2;addTown(ar);for(const s of[-1,1]){const p=new THREE.Mesh(rbox(.5,6,.5,.1),M(0xf4a7b9));p.position.set(s*5,3,0);ar.add(p)}
+  const at=canvasTex(512,96,(c,w,h)=>{c.fillStyle='#fffafb';rr(c,0,0,w,h,20);c.fill();c.fillStyle='#e0708f';c.font='700 50px Fraunces, serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Snow Village',w/2,h/2+3)});
+  const as=new THREE.Mesh(new THREE.PlaneGeometry(9,1.7),new THREE.MeshStandardMaterial({map:at,side:THREE.DoubleSide}));as.position.y=6.3;ar.add(as);obstacles.push({x:79,z:-5,r:.5},{x:79,z:5,r:.5})}
+
+/* ===================== hidden presents around town ===================== */
+const BOXSPOTS=[[-70,28],[70,28],[-72,-30],[72,-30],[-30,58],[30,58],[-58,0],[58,0],[-20,-40],[20,-40],[150,-32],[150,52],[80,52],[80,-32],[113,54],[130,24],[97,-26],[140,40]];
+const SBOX=[];
+{const RIB=M(0xffd27a);BOXSPOTS.forEach(([x0,z0],id)=>{let p=null;for(let r=0;r<7&&!p;r+=1)for(let a=0;a<8;a++){const x=x0+Math.cos(a*PI/4)*r,z=z0+Math.sin(a*PI/4)*r;if(townGround(x,z)){p={x,z};break}}if(!p)return;
+  const g=new THREE.Group();g.position.set(p.x,0,p.z);addTown(g);const b=new THREE.Mesh(rbox(.7,.6,.7,.08),M([0xf06f8f,0x8fe3c0,0x9fc8ff,0xd9b8ff][id%4]));b.position.y=.35;g.add(b);
+  const r1=new THREE.Mesh(box(.72,.62,.14),RIB);r1.position.y=.35;g.add(r1);const r2=new THREE.Mesh(box(.14,.62,.72),RIB);r2.position.y=.35;g.add(r2);const bow=new THREE.Mesh(new THREE.TorusGeometry(.14,.05,6,12),RIB);bow.position.y=.72;g.add(bow);
+  const sp=new THREE.Mesh(new THREE.OctahedronGeometry(.09),glow(0xfff2c0,3));sp.position.y=1.1;g.add(sp);
+  const it={type:'sbox',id,pos:new THREE.Vector3(p.x,0,p.z)};interact.push(it);SBOX.push({id,g,sp,it})})}
+function boxOpened(id){progExtras();const d=MYT_DAY();if(prog.boxes.d!==d)prog.boxes={d,o:[]};return prog.boxes.o.includes(id)}
+function updateBoxes(T){for(const b of SBOX){const open=boxOpened(b.id);b.g.visible=!open;b.it.off=open;if(!open){b.g.children[0].rotation.y=T*.6;b.sp.position.y=1.1+Math.sin(T*3+b.id)*.12;b.sp.rotation.y=T*2}}}
+function openBox(it){if(boxOpened(it.id))return;prog.boxes.o.push(it.id);saveProg();const r=Math.random();let msg;
+  if(r<.05){awardAmt('box',50,99);msg='A big bag of candy! +50 🍬'}
+  else if(r<.15){const k=Object.keys(CARDS)[Math.floor(Math.random()*3)];prog.cards[k]++;saveProg();msg=`A power card: ${CARDS[k].e} ${CARDS[k].n}!`}
+  else if(r<.4){awardAmt('box',15,99);msg='Some candy and a warm feeling. +15 🍬'}
+  else{const n=5+Math.floor(Math.random()*16);awardAmt('box',n,99);msg=`Candy inside! +${n} 🍬`}
+  crinkle();chime(2093);for(let i=0;i<12;i++)puff(new THREE.Vector3(it.pos.x+(Math.random()-.5),1+Math.random(),it.pos.z+(Math.random()-.5)));
+  mBody.innerHTML=`<p class="ey">You found something</p><h2 id="mTitle">A little present!</h2><p style="font-size:20px">${msg}</p><p class="ap">There are more hiding around town. Each one can be opened once a day.</p>`;openModal()}
+
+/* ===================== Lucky Dip lottery ===================== */
+const DIP=[[30,'nothing','Just snow. Better luck next time!',0],[22,'c5','+5 🍬',5],[16,'c15','+15 🍬',15],[8,'c30','+30 🍬',30],[2,'c100','JACKPOT! +100 🍬',100],[12,'lose','Oh no, the elf took 10 more 🍬',-10],[6,'card','A power card!',0],[4,'xp','+20 XP sparkle',0]];
+/* ===================== Puzzle House ===================== */
+const PZ=[{n:'The giant tree',g:[3,3],cost:5,par:60,cam:[0,7,26],at:[0,6,0]},{n:'Ferris wheel',g:[4,3],cost:8,par:90,cam:[-12,24,12],at:[-42,10,-26]},{n:'Christmas market',g:[4,4],cost:10,par:130,cam:[0,9,68],at:[0,3,44]},{n:'Snow Village',g:[5,4],cost:12,par:170,cam:[78,18,-16],at:[124,2,6]},{n:'The ski hill',g:[6,5],cost:15,par:230,cam:[28,22,-30],at:[28,40,-200]}];
+const pzPics={};
+function pzPicture(i){if(pzPics[i])return pzPics[i];const p=PZ[i],W=640,H=480,cam=new THREE.PerspectiveCamera(55,W/H,.3,1200);cam.position.set(...p.cam);cam.lookAt(...p.at);
+  const rt=new THREE.WebGLRenderTarget(W,H);rt.texture.colorSpace=THREE.SRGBColorSpace;renderer.setRenderTarget(rt);renderer.render(scene,cam);const px=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(rt,0,0,W,H,px);renderer.setRenderTarget(null);rt.dispose();
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),id=g.createImageData(W,H);for(let y=0;y<H;y++)id.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);g.putImageData(id,0,0);return pzPics[i]=c.toDataURL('image/jpeg',.85)}
+function openPuzzle(){progExtras();
+  mBody.innerHTML=`<p class="ey">Puzzle House</p><h2 id="mTitle">Picture puzzles</h2><p>Drag jigsaw pieces from the tray into the frame, with the picture as your guide. Finish under the target time to win <b>3x</b> what you paid. Finish late and you get your candy back.</p>
+<div class="menu">${PZ.map((p,i)=>`<button class="mi" data-p="${i}"><span class="pe">${'⭐'.repeat(i+1)}</span><span><b>${i+1}. ${p.n} · ${p.g[0]*p.g[1]} pieces</b><small>Costs ${p.cost} 🍬 · finish under ${p.par}s to win ${p.cost*3} 🍬${prog.scores['pz_'+(i+1)]?` · your best ${(prog.scores['pz_'+(i+1)]/1000).toFixed(1)}s`:''}</small></span></button>`).join('')}</div>
+<button class="pbtn alt" id="pzBoard">Leaderboards</button>`;openModal();
+  mBody.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;if(!spend(PZ[i].cost,'This puzzle'))return;playPuzzle(i)});$('#pzBoard').onclick=()=>openGameBoard('pz_1',openPuzzle)}
+/* ===================== Snakes and ladders at the Game Cafe ===================== */
+const SL_JUMP={1:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100,16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78};
+const SL_TIME=180000,SL_COLS=['#f06f8f','#5fa8e8','#5fcf9f','#f2b84b'];
+let slJoined=null,slHost=null,slSq=0,slSeq=0,slFin=0,slLastRoll=0,slShown='';
+function slGame(){if(!slJoined)return null;if(slHost&&slHost.g===slJoined)return {...slHost,host:myHid};for(const o of others.values())if(o.sg&&o.sg.h&&o.sg.g===slJoined)return {...o.sg,host:o.hid};return null}
+function slMembers(gid){const l=[];if(slJoined===gid)l.push({hid:myHid,name:player.name,me:true});for(const o of others.values())if(o.sg&&o.sg.g===gid&&o.hid)l.push({hid:o.hid,name:o.name,o});return l}
+function slPush(){if(slHost)extraP.sg={g:slHost.g,h:1,st:slHost.st,t0:slHost.t0||0,pl:slHost.pl||[],seed:slHost.seed||0};else if(slJoined)extraP.sg={g:slJoined};else delete extraP.sg;extraP.sq=slJoined?[slJoined,slSq,slFin]:null;send(true)}
+function slLeave(){slJoined=null;slHost=null;slSq=0;slFin=0;slPush()}
+const slRng=seed=>{let s=seed%2147483646+1;return()=>{s=s*16807%2147483647;return s/2147483647}};
+function slBot(seed,b,elapsed){const r=slRng(seed*7+b*131);let sq=0,t=1500+r()*1500,fin=0;while(t<elapsed&&sq<100){let n=sq+1+Math.floor(r()*6);if(n>100)n=sq;sq=SL_JUMP[n]||n;if(sq>=100){fin=t;break}t+=2000+r()*1600}return {sq,fin}}
+function slPlayers(g){const els=Math.max(0,Date.now()-g.t0),H=byHid(),out=[];g.pl.forEach((h,i)=>{if(h.startsWith('bot')){const b=slBot(g.seed,i,els);out.push({name:['Elf Jingle','Elf Holly','Elf Pip'][i%3],sq:b.sq,fin:b.fin,bot:1,c:i})}
+  else if(h===myHid)out.push({name:player.name,sq:slSq,fin:slFin,me:1,c:i});else{const o=H.get(h);const q=o&&Array.isArray(o.sq)&&o.sq[0]===g.g?o.sq:null;out.push({name:o?o.name:'Left the game',sq:q?q[1]:0,fin:q?q[2]:0,c:i})}});return out}
+function slRank(ps){return [...ps].sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:b.sq-a.sq)}
+function slCell(n){const r=Math.floor((n-1)/10),c=(n-1)%10,col=r%2?9-c:c;return [col,9-r]}
+function openSnakes(){progExtras();
+  if(!prog.owned.includes('snakes')){mBody.innerHTML=`<p class="ey">Game Cafe</p><h2 id="mTitle">Snakes and ladders</h2><p>A 4-player race! Everyone rolls as fast as they can for 3 minutes. Climb ladders, slide down snakes. Reach 100 first, or be the highest when time runs out. Empty seats are filled by elves.</p><p><b>Prizes:</b> 1st +40 🍬, 2nd +25, 3rd +15, 4th +5.</p><button class="pbtn" id="slBuy">Unlock the game · 50 🍬</button>`;openModal();
+    $('#slBuy').onclick=()=>{if(!spend(50,'The board game'))return;prog.owned.push('snakes');saveProg();chime(2093);openSnakes()};return}
+  const g=slGame();
+  if(!g||(g.st==='play'&&Date.now()-g.t0>SL_TIME+8000)){if(slJoined&&!g)slLeave();const lob=[];for(const o of others.values())if(o.sg&&o.sg.h&&o.sg.st==='lobby')lob.push(o);
+    mBody.innerHTML=`<p class="ey">Game Cafe</p><h2 id="mTitle">Snakes and ladders</h2><p>4 players, 3 minutes, roll as fast as you can! Empty seats get an elf.</p>${lob.length?`<div class="menu">${lob.map(o=>`<button class="mi" data-j="${esc(o.sg.g)}"><span class="fi" style="background:#bfe5d3"></span><span><b>Join ${esc(o.name)}'s table</b><small>${slMembers(o.sg.g).length}/4 seated</small></span></button>`).join('')}</div>`:''}
+<div class="btnrow"><button class="pbtn" id="slNew">Start a new table</button><button class="pbtn alt" id="slBoard">Leaderboard</button></div>`;openModal();
+    mBody.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(slMembers(b.dataset.j).length>=4){toast('That table is full!');return}slJoined=b.dataset.j;slSq=0;slFin=0;slPush();openSnakes()});
+    $('#slNew').onclick=()=>{const gid=Math.random().toString(36).slice(2,9);slHost={g:gid,st:'lobby'};slJoined=gid;slSq=0;slFin=0;slPush();openSnakes()};$('#slBoard').onclick=()=>openGameBoard('snakes',openSnakes);return}
+  if(g.st==='lobby'){const m=slMembers(g.g);mBody.innerHTML=`<p class="ey">Game Cafe</p><h2 id="mTitle">Your table (${m.length}/4)</h2><ol class="board">${m.map(x=>`<li><span>${esc(x.name)}${x.me?' (you)':''}</span>${x.hid===g.host?'<b>host</b>':''}</li>`).join('')}${'<li><span>Empty seat · an elf will play</span></li>'.repeat(4-m.length)}</ol>
+${slHost?'<button class="pbtn" id="slStart">Start the game</button>':'<p class="ap">Waiting for the host to start...</p>'}<button class="pbtn alt" id="slOut">Leave the table</button>`;openModal();
+    if($('#slStart'))$('#slStart').onclick=()=>{const mm=slMembers(g.g).slice(0,4).map(x=>x.hid);while(mm.length<4)mm.push('bot'+mm.length);slHost={...slHost,st:'play',t0:Date.now()+3000,pl:mm,seed:Math.floor(Math.random()*1e6)};slSq=0;slFin=0;slPush();openSnakes()};
+    $('#slOut').onclick=()=>{slLeave();closeModal()};const sig0=g.st+m.map(x=>x.hid).join();clearTimeout(openSnakes.t);openSnakes.t=setTimeout(function chk(){if(!modalOpen()||!$('#slOut')||$('#slTok'))return;const G=slGame();const sig=G?G.st+slMembers(G.g).map(x=>x.hid).join():'';if(sig!==sig0)openSnakes();else openSnakes.t=setTimeout(chk,1200)},1200);return}
+  slBoardView(g)}
+function slBoardView(g){let cells='';for(let n=1;n<=100;n++){const [c,r]=slCell(n);cells+=`<div class="slc" style="grid-column:${c+1};grid-row:${r+1}">${n}</div>`}
+  let lines='';for(const [a,b] of Object.entries(SL_JUMP)){const [x1,y1]=slCell(+a),[x2,y2]=slCell(b);const up=b>+a;lines+=`<line x1="${x1+.5}" y1="${y1+.5}" x2="${x2+.5}" y2="${y2+.5}" stroke="${up?'#c8913a':'#5fcf9f'}" stroke-width="${up?.18:.24}" stroke-linecap="round" ${up?'stroke-dasharray=".2 .15"':''} opacity=".85"/>`}
+  mBody.innerHTML=`<p class="ey">Snakes and ladders</p><h2 id="mTitle" id="slTitle"><span id="slTime">3:00</span></h2><div class="slwrap"><div class="slb">${cells}</div><svg class="sll" viewBox="0 0 10 10" aria-hidden="true">${lines}</svg><div id="slTok"></div></div>
+<div class="btnrow" style="justify-content:center"><button class="pbtn" id="slRoll">Roll 🎲</button><span class="die" id="slDie">-</span></div><ol class="board" id="slRank"></ol><button class="pbtn alt" id="slOut">Leave the table</button>`;openModal();
+  $('#slOut').onclick=()=>{slLeave();closeModal()};
+  $('#slRoll').onclick=()=>{const G=slGame();if(!G||Date.now()<G.t0||Date.now()-G.t0>SL_TIME||slFin)return;if(Date.now()-slLastRoll<900)return;slLastRoll=Date.now();
+    const d=1+Math.floor(Math.random()*6);$('#slDie').textContent='⚀⚁⚂⚃⚄⚅'[d-1];let n=slSq+d;if(n>100)n=slSq;const j=SL_JUMP[n];slSq=j||n;
+    if(j)toast(j>n?`Ladder! Up to ${j}`:`Snake! Down to ${j}`);if(slSq>=100){slSq=100;slFin=Date.now()-G.t0;chime(2637)}else crinkle();slPush()};
+  const iv=setInterval(()=>{const tok=$('#slTok');if(!tok){clearInterval(iv);return}const G=slGame();if(!G){clearInterval(iv);return}
+    const ps=slPlayers(G),left=G.t0+SL_TIME-Date.now();$('#slTime').textContent=left>SL_TIME?`Starting in ${Math.ceil((left-SL_TIME)/1000)}...`:left>0?`${Math.floor(left/60000)}:${String(Math.ceil(left/1000)%60).padStart(2,'0')}`:'Time!';
+    tok.innerHTML=ps.map((p,i)=>{const [c,r]=slCell(Math.max(1,p.sq));return `<i style="left:${c*10+1.5+(i%2)*3.5}%;top:${r*10+1.5+Math.floor(i/2)*3.5}%;background:${SL_COLS[p.c]}" title="${esc(p.name)}"></i>`}).join('');
+    const rk=slRank(ps);$('#slRank').innerHTML=rk.map(p=>`<li${p.me?' class="meRow"':''}><span><i class="tdot" style="background:${SL_COLS[p.c]};display:inline-block"></i> ${esc(p.name)}</span><b>${p.fin?'Finished!':'square '+p.sq}</b></li>`).join('');
+    const over=left<=0||ps.every(p=>p.fin);const key=G.g+':'+G.t0;
+    if(over&&slShown!==key&&G.pl.includes(myHid)){slShown=key;const place=rk.findIndex(p=>p.me);const pts=[40,25,15,5][place];awardAmt('snakes',pts,6);if(place===0)gameScore('snakes',1);
+      $('#slTime').textContent=`${['1st','2nd','3rd','4th'][place]} place! +${pts} 🍬`;chime(place===0?2637:2093);if(slHost){slHost={g:slHost.g,st:'lobby'};slSq=0;slFin=0;slPush()}}},400)}
+
+/* ===================== ski: green, blue and black runs ===================== */
+const SKID={e:{n:'Green run',d:'Easy: slower, gentle, no extra trees',top:15,acc:.8,c:'#5fcf9f'},m:{n:'Blue run',d:'Medium: the classic course',top:19,acc:1,c:'#5fa8e8'},h:{n:'Black run',d:'Hard: fast, with extra trees on the piste',top:24,acc:1.25,c:'#3a2a32'}};
+let skiDiff=store.get('xv-skidiff','m');const hardTrees=[];
+{const TG=new THREE.ConeGeometry(1.3,3.4,7),TM=M(0x7fbf9f),grp=new THREE.Group();grp.visible=false;scene.add(grp);
+  for(let f=.08;f<.94;f+=.045){const z=SKI.zb+(SKI.zt-SKI.zb)*f;if(RAMPS.some(r=>Math.abs(r.z-z)<8)||ARCHES.some(a=>Math.abs(a.z-z)<6))continue;const x=trailX(z)+(rnd()-.5)*12;const t=new THREE.Mesh(TG,TM);t.position.set(x,slopeY(z)+1.6,z);grp.add(t);hardTrees.push({x,z})}
+  hardTrees.grp=grp}
+function setSkiDiff(k){skiDiff=k;store.set('xv-skidiff',k);hardTrees.grp.visible=k==='h'}
+setSkiDiff(skiDiff);
+
+/* ===================== Lucky Dip: a Christmas prize wheel ===================== */
+const DIPWHEEL=[{o:0,lab:'Snow',e:'❄️',c:'#fff4f7'},{o:1,lab:'+5',e:'🍬',c:'#ffd3e0'},{o:2,lab:'+15',e:'🍭',c:'#d6f2e4'},{o:3,lab:'+30',e:'🎁',c:'#fff2c9'},{o:4,lab:'+100',e:'⭐',c:'#ffe0ea'},{o:5,lab:'-10',e:'😿',c:'#e9e0f7'},{o:6,lab:'Card',e:'🃏',c:'#dcebfb'},{o:7,lab:'+20 XP',e:'✨',c:'#fbe4d4'}];
+let wheelRot=0;
+function drawWheel(cv,rot,lights){const g=cv.getContext('2d'),S=cv.width,R=S/2-18,cx=S/2,cy=S/2;g.clearRect(0,0,S,S);
+  g.save();g.translate(cx,cy);g.beginPath();g.arc(0,0,R+14,0,PI*2);g.fillStyle='#e0506a';g.fill();g.beginPath();g.arc(0,0,R+4,0,PI*2);g.fillStyle='#ffd27a';g.fill();
+  const n=DIPWHEEL.length,a=PI*2/n;g.rotate(rot);
+  DIPWHEEL.forEach((w,i)=>{g.beginPath();g.moveTo(0,0);g.arc(0,0,R,i*a,(i+1)*a);g.closePath();g.fillStyle=w.c;g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+    g.save();g.rotate(i*a+a/2);g.textAlign='center';g.fillStyle='#5a2a3a';g.font=`${S*.075}px serif`;g.fillText(w.e,R*.68,S*.027);g.font=`800 ${S*.042}px Nunito, sans-serif`;g.fillText(w.lab,R*.42,S*.015);g.restore()});
+  g.restore();g.save();g.translate(cx,cy);for(let i=0;i<24;i++){const b=i/24*PI*2;g.beginPath();g.arc(Math.cos(b)*(R+9),Math.sin(b)*(R+9),4.2,0,PI*2);g.fillStyle=(i+lights)%2?'#fff6c8':'#ff9fbd';g.shadowColor=g.fillStyle;g.shadowBlur=8;g.fill()}g.shadowBlur=0;
+  g.beginPath();g.arc(0,0,S*.09,0,PI*2);const gr=g.createRadialGradient(-6,-6,2,0,0,S*.09);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#e0506a');g.fillStyle=gr;g.fill();g.font=`${S*.08}px serif`;g.textAlign='center';g.fillText('🎄',0,S*.028);g.restore();
+  g.save();g.translate(cx,8);g.beginPath();g.moveTo(-14,0);g.lineTo(14,0);g.lineTo(0,30);g.closePath();g.fillStyle='#c8913a';g.fill();g.font='22px serif';g.textAlign='center';g.fillText('⭐',0,4);g.restore()}
+function openLottery(){progExtras();
+  mBody.innerHTML=`<p class="ey">Lucky Dip</p><h2 id="mTitle">Spin the Christmas wheel</h2><p>Each spin costs <b>10 🍬</b>. Win candy, a power card or XP... or lose a little. ${prog.luck?`<b>🍀 ${prog.luck} lucky spins left (can't lose).</b>`:''}</p>
+<div class="wheelbox"><span class="garl" aria-hidden="true">🎄✨🔔✨🎁✨⛄✨🎄</span><canvas id="wheelCv" width="320" height="320" aria-label="Prize wheel"></canvas></div>
+<div class="btnrow" style="justify-content:center"><button class="pbtn" id="dipGo">Spin! (10 🍬)</button><button class="pbtn alt" id="dipBoard">Leaderboard</button></div><p class="authmsg" id="dipMsg" style="text-align:center;font-size:18px"></p><p class="ap" id="dipHave" style="text-align:center">You have ${prog.coins} 🍬</p>`;openModal();
+  const cv=$('#wheelCv');let lt=0;drawWheel(cv,wheelRot,0);const blink=setInterval(()=>{if(!document.body.contains(cv)){clearInterval(blink);return}if(!openLottery.busy)drawWheel(cv,wheelRot,++lt)},450);
+  $('#dipBoard').onclick=()=>openGameBoard('lucky',openLottery);
+  $('#dipGo').onclick=()=>{if(openLottery.busy||!spend(10,'A spin'))return;openLottery.busy=1;$('#dipMsg').textContent='';
+    let tot=DIP.reduce((a,d)=>a+d[0],0),r=Math.random()*tot,k=0;for(let i=0;i<DIP.length;i++){if(r<DIP[i][0]){k=i;break}r-=DIP[i][0]}
+    let o=DIP[k];const saved=o[1]==='lose'&&prog.luck>0;if(prog.luck>0){prog.luck--;saveProg()}
+    const n=DIPWHEEL.length,a=PI*2/n,want=-PI/2-(k*a+a/2)+(Math.random()-.5)*a*.6;let target=want;while(target<wheelRot+PI*2*5)target+=PI*2;
+    const from=wheelRot,t0=performance.now(),D=3600;
+    const step=now=>{const u=Math.min(1,(now-t0)/D),e=1-Math.pow(1-u,4);wheelRot=from+(target-from)*e;if(document.body.contains(cv))drawWheel(cv,wheelRot,Math.floor(now/120));if(u<1){if(Math.floor(e*n*6)!==step.l){step.l=Math.floor(e*n*6);crinkle()}requestAnimationFrame(step);return}
+      openLottery.busy=0;wheelRot%=PI*2;let txt=o[2];
+      if(saved)txt="🍀 You landed on -10, but your lucky charm saved you!";
+      else if(o[3]>0){awardAmt('dip',o[3],999);gameScore('lucky',o[3])}
+      else if(o[3]<0){prog.coins=Math.max(0,prog.coins+o[3]);saveProg()}
+      else if(o[1]==='card'){const c=Object.keys(CARDS)[Math.floor(Math.random()*3)];prog.cards[c]++;saveProg();txt=`A power card: ${CARDS[c].e} ${CARDS[c].n}!`}
+      else if(o[1]==='xp'){prog.xp+=20;saveProg()}
+      if(o[3]>=30){fwBurstUI()}$('#dipMsg').textContent=txt;$('#dipHave').textContent=`You have ${prog.coins} 🍬`;chime(o[3]>=30?2637:o[3]>0?2093:1046)};requestAnimationFrame(step)}}
+function fwBurstUI(){const b=document.createElement('div');b.className='confetti';b.innerHTML=Array.from({length:24},(_,i)=>`<i style="--x:${(Math.random()-.5)*300}px;--y:${-80-Math.random()*200}px;--r:${Math.random()*360}deg;background:${['#f06f8f','#ffd27a','#8fe3c0','#9fc8ff'][i%4]}"></i>`).join('');mBody.appendChild(b);setTimeout(()=>b.remove(),1400)}
+
+/* ===================== Puzzle House: real jigsaw pieces you drag into the frame ===================== */
+function pzEdge(ctx,ax,ay,bx,by,s){if(!s){ctx.lineTo(bx,by);return}const dx=bx-ax,dy=by-ay,nx=-dy,ny=dx,P=(u,v)=>[ax+dx*u+nx*v,ay+dy*u+ny*v];
+  ctx.lineTo(...P(.36,0));ctx.bezierCurveTo(...P(.44,s*.04),...P(.3,s*.25),...P(.5,s*.25));ctx.bezierCurveTo(...P(.7,s*.25),...P(.56,s*.04),...P(.64,0));ctx.lineTo(bx,by)}
+function playPuzzle(i){const p=PZ[i],[cols,rows]=p.g,N=cols*rows,url=pzPicture(i);let t0=0,done=false,placed=0;
+  mBody.innerHTML=`<p class="ey">Puzzle ${i+1} · ${p.n} · ${N} pieces</p><h2 id="mTitle"><span id="pzT">0.0</span>s <small style="font-size:15px;color:#8c5a6b">target ${p.par}s</small></h2>
+<div class="jtop"><p class="ap" id="pzMsg">Drag the pieces from the tray into the frame. They click in when they're in the right spot.</p><figure class="jref"><img src="${url}" alt="The finished picture"><figcaption>Reference</figcaption></figure></div>
+<div class="jarea" id="jA"><div class="jboard" id="jB"><div class="jghost" style="background-image:url(${url})"></div></div><div class="jtray" id="jT"><span>Pieces tray</span></div></div>
+<div class="btnrow"><button class="pbtn alt" id="pzHint" aria-pressed="false">Show faint picture in the frame</button><button class="pbtn alt" id="pzQuit">Give up</button></div>`;openModal();
+  $('#pzQuit').onclick=()=>openPuzzle();$('#pzHint').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);$('#jB').classList.toggle('hint',on)};
+  const img=new Image();img.onload=()=>requestAnimationFrame(build);img.src=url;
+  function build(){const A=$('#jA');if(!A)return;const W=Math.min(A.clientWidth,560),H=W*3/4,cw=W/cols,ch=H/rows,t=Math.min(cw,ch)*.26,trayH=Math.max(H*.85,ch*2.6);
+    A.style.height=(H+16+trayH)+'px';const B=$('#jB');B.style.width=W+'px';B.style.height=H+'px';const T=$('#jT');T.style.top=(H+16)+'px';T.style.height=trayH+'px';T.style.width=W+'px';
+    const hor=[...Array(rows-1)].map(()=>[...Array(cols)].map(()=>Math.random()<.5?1:-1)),ver=[...Array(rows)].map(()=>[...Array(cols-1)].map(()=>Math.random()<.5?1:-1));let z=10;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const cv=document.createElement('canvas'),pw=cw+2*t,ph=ch+2*t,k=2;cv.width=pw*k;cv.height=ph*k;cv.style.width=pw+'px';cv.style.height=ph+'px';cv.className='jp';
+      const g=cv.getContext('2d');g.scale(k,k);g.beginPath();g.moveTo(t,t);
+      pzEdge(g,t,t,t+cw,t,r>0?-hor[r-1][c]:0);pzEdge(g,t+cw,t,t+cw,t+ch,c<cols-1?-ver[r][c]:0);pzEdge(g,t+cw,t+ch,t,t+ch,r<rows-1?hor[r][c]:0);pzEdge(g,t,t+ch,t,t,c>0?ver[r][c-1]:0);g.closePath();
+      g.save();g.clip();g.drawImage(img,-c*cw+t,-r*ch+t,W,H);g.restore();g.lineWidth=1.6;g.strokeStyle='rgba(255,255,255,.9)';g.stroke();
+      const hx=c*cw-t,hy=r*ch-t;cv.style.left=(Math.random()*(W-pw))+'px';cv.style.top=(H+16+18+Math.random()*Math.max(1,trayH-ph-22))+'px';cv.style.zIndex=++z;A.appendChild(cv);
+      cv.onpointerdown=e=>{if(cv.dataset.ok||done)return;e.preventDefault();if(!t0)t0=performance.now();cv.setPointerCapture(e.pointerId);cv.style.zIndex=++z;cv.classList.add('drag');const sx=e.clientX-parseFloat(cv.style.left),sy=e.clientY-parseFloat(cv.style.top);
+        cv.onpointermove=ev=>{cv.style.left=(ev.clientX-sx)+'px';cv.style.top=(ev.clientY-sy)+'px'};
+        cv.onpointerup=cv.onpointercancel=()=>{cv.onpointermove=null;cv.classList.remove('drag');const x=parseFloat(cv.style.left),y=parseFloat(cv.style.top);
+          if(Math.hypot(x-hx,y-hy)<Math.min(cw,ch)*.32){cv.style.left=hx+'px';cv.style.top=hy+'px';cv.dataset.ok=1;cv.classList.add('ok');cv.style.zIndex=2;placed++;crinkle();
+            if(placed===N){done=true;const sec=(performance.now()-t0)/1000;gameScore('pz_'+(i+1),Math.round(sec*1000));const win=sec<=p.par;const got=awardAmt('pz'+i,win?p.cost*3:p.cost,6);
+              $('#pzMsg').innerHTML=`<b>Finished in ${sec.toFixed(1)}s!</b> ${win?`Under the target, +${got} 🍬`:`A bit slow, here's your ${got} 🍬 back`}${got?'':' (daily limit reached for this puzzle)'}`;chime(2093);setTimeout(()=>chime(2637),180);fwBurstUI();$('#pzQuit').textContent='Back to puzzles'}}}}}
+    const tick=setInterval(()=>{if(!document.body.contains(A)){clearInterval(tick);return}if(!done&&t0)$('#pzT').textContent=((performance.now()-t0)/1000).toFixed(1)},100)}}
+
+/* ===================== Toy Arcade: claw machine with Christmas plushies to collect ===================== */
+const PLUSH=[['⛄','Snowman',5],['🦌','Reindeer',5],['🐧','Penguin',5],['🧸','Teddy',5],['🍪','Gingerbread',4],['🎅','Santa',3],['🐻‍❄️','Polar bear',3],['🦊','Snow fox',3],['🔔','Golden bell',2],['🎄','Little tree',2],['👼','Angel',1],['🦄','Snow unicorn',1]];
+const CLAW_COST=15;
+function plushPick(){const tot=PLUSH.reduce((a,p)=>a+p[2],0)+6;let r=Math.random()*tot;for(const p of PLUSH){if(r<p[2])return p[0];r-=p[2]}return '🍬'}
+function openClaw(){progExtras();prog.plush=prog.plush||{};const have=PLUSH.filter(p=>prog.plush[p[0]]).length;
+  mBody.innerHTML=`<p class="ey">Toy Arcade</p><h2 id="mTitle">Claw machine</h2><p>${CLAW_COST} 🍬 a go. Move the claw over a plushie and drop it. Collect all 12 Christmas plushies for a <b>150 🍬</b> bonus! Candy capsules 🍬 are inside too.</p>
+<div class="clawbox"><canvas id="clawCv" width="300" height="380" aria-label="Claw machine"></canvas></div>
+<div class="btnrow" style="justify-content:center"><button class="pbtn alt" id="clL" aria-label="Move left">◀</button><button class="pbtn" id="clGo">Play (${CLAW_COST} 🍬)</button><button class="pbtn alt" id="clR" aria-label="Move right">▶</button></div><p class="authmsg" id="clMsg" style="text-align:center"></p>
+<h3 class="playh" style="text-align:left;font-size:18px">Your plushies · ${have}/12</h3><div class="plush">${PLUSH.map(p=>`<span class="${prog.plush[p[0]]?'got':''}" title="${p[1]}">${prog.plush[p[0]]?p[0]:'?'}<small>${prog.plush[p[0]]?p[1]+(prog.plush[p[0]]>1?' x'+prog.plush[p[0]]:''):'???'}</small></span>`).join('')}</div>
+<button class="pbtn alt" id="clBoard">Leaderboard</button>`;openModal();$('#clBoard').onclick=()=>openGameBoard('claw',openClaw);
+  const cv=$('#clawCv'),g=cv.getContext('2d');const items=[];for(let k=0;k<16;k++)items.push({e:plushPick(),x:78+Math.random()*195,y:318-Math.random()*40,r:17});
+  const S={x:150,y:46,open:1,state:'idle',hold:null,dir:0,t:0};
+  const draw=()=>{g.clearRect(0,0,300,380);const gr=g.createLinearGradient(0,0,0,380);gr.addColorStop(0,'#ffe0ea');gr.addColorStop(1,'#fff7fa');g.fillStyle='#e0506a';rr(g,0,0,300,380,22);g.fill();g.fillStyle=gr;rr(g,12,30,276,320,14);g.fill();
+    for(let i=0;i<14;i++){g.beginPath();g.arc(20+i*20,18,5,0,PI*2);g.fillStyle=(i+Math.floor(performance.now()/300))%2?'#fff6c8':'#8fe3c0';g.fill()}
+    g.fillStyle='#d9c8f0';g.fillRect(14,300,46,48);g.fillStyle='#fff';g.font='700 11px Nunito,sans-serif';g.textAlign='center';g.fillText('PRIZE',37,328);
+    g.font='30px serif';g.textAlign='center';g.textBaseline='middle';for(const it of items)if(it!==S.hold)g.fillText(it.e,it.x,it.y);
+    g.strokeStyle='#8c5a6b';g.lineWidth=3;g.beginPath();g.moveTo(S.x,30);g.lineTo(S.x,S.y);g.stroke();g.fillStyle='#c8913a';g.fillRect(S.x-12,S.y-6,24,10);
+    const o=S.open*10;g.beginPath();g.moveTo(S.x-8,S.y+4);g.lineTo(S.x-14-o,S.y+20);g.lineTo(S.x-6-o*.4,S.y+30);g.moveTo(S.x+8,S.y+4);g.lineTo(S.x+14+o,S.y+20);g.lineTo(S.x+6+o*.4,S.y+30);g.stroke();
+    if(S.hold)g.fillText(S.hold.e,S.x,S.y+30);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(20,36,24,250)};
+  let last=performance.now();const loop=now=>{if(!document.body.contains(cv))return;const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(S.state==='move'){S.x=Math.max(30,Math.min(275,S.x+S.dir*140*dt));S.t-=dt;if(S.t<=0)S.state='down'}
+    else if(S.state==='down'){S.y+=150*dt;if(S.y>=280){S.state='close';S.t=.4}}
+    else if(S.state==='close'){S.open=Math.max(0,S.open-dt*3);S.t-=dt;if(S.t<=0){let best=null,bd=22;for(const it of items){const d=Math.hypot(it.x-S.x,it.y-(S.y+30));if(d<bd){bd=d;best=it}}
+        if(best&&Math.random()<(best.e==='🍬'?.8:.62)){S.hold=best}S.state='up'}}
+    else if(S.state==='up'){S.y-=120*dt;if(S.hold&&S.y<200&&!S.slipChecked){S.slipChecked=1;if(Math.random()<.18){S.hold.y=318;S.hold=null;$('#clMsg').textContent='So close! It slipped...';thud()}}if(S.y<=46){S.y=46;S.state='home'}}
+    else if(S.state==='home'){S.x-=140*dt;if(S.x<=37){S.x=37;S.state='drop';S.open=1;S.t=.5}}
+    else if(S.state==='drop'){S.t-=dt;if(S.t<=0){S.state='idle';S.slipChecked=0;const h=S.hold;S.hold=null;if(h){items.splice(items.indexOf(h),1);clawWin(h.e);items.push({e:plushPick(),x:78+Math.random()*195,y:318-Math.random()*40,r:17})}else if(!$('#clMsg').textContent)$('#clMsg').textContent='Missed! Try again.';$('#clGo').disabled=false}}
+    draw();requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  const hold=(b,d)=>{b.onpointerdown=e=>{e.preventDefault();if(S.state==='move')S.dir=d};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{if(S.dir===d)S.dir=0}};hold($('#clL'),-1);hold($('#clR'),1);
+  $('#clGo').onclick=()=>{if(S.state==='move'){S.state='down';S.dir=0;return}if(S.state!=='idle'||!spend(CLAW_COST,'A go'))return;$('#clMsg').textContent='Move with ◀ ▶, then tap Drop! (10 seconds)';S.state='move';S.t=10;S.open=1;S.x=150;$('#clGo').textContent='Drop!';
+    const back=setInterval(()=>{if(!document.body.contains(cv)){clearInterval(back);return}if(S.state==='idle'){$('#clGo').textContent=`Play (${CLAW_COST} 🍬)`;clearInterval(back)}},200)}}
+function clawWin(e){progExtras();prog.plush=prog.plush||{};if(e==='🍬'){const got=awardAmt('claw',25,20);$('#clMsg').textContent=`A candy capsule! +${got} 🍬`;chime(2093);return}
+  const p=PLUSH.find(x=>x[0]===e),first=!prog.plush[e];prog.plush[e]=(prog.plush[e]||0)+1;saveProg();const have=PLUSH.filter(x=>prog.plush[x[0]]).length;gameScore('claw',have);
+  $('#clMsg').textContent=first?`New plushie: ${e} ${p[1]}! (${have}/12)`:`${e} ${p[1]} again! You have ${prog.plush[e]}.`;chime(2637);fwBurstUI();
+  if(have===12&&!prog.plushDone){prog.plushDone=1;saveProg();awardAmt('plushset',150,1);toast('You collected all 12 plushies! +150 🍬')}}
+
+/* ===================== Parachute jump over Snow Village ===================== */
+const PARA={x:113,z:50};
+const paraRig=new THREE.Group();scene.add(paraRig);paraRig.visible=false;
+{const pad=new THREE.Group();pad.position.set(PARA.x,.06,PARA.z);addTown(pad);[[6,0xffffff],[4.6,0xf06f8f],[3.2,0xffffff],[1.8,0xf06f8f],[.6,0xffd27a]].forEach(([r,c],i)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({color:c}));m.rotation.x=-PI/2;m.position.y=i*.01;pad.add(m)});
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,60,12,1,true),new THREE.MeshBasicMaterial({color:0xff9fbd,transparent:true,opacity:.18,depthWrite:false}));beam.position.set(PARA.x,30,PARA.z);addTown(beam);paraRig.beam=beam;
+  const bal=new THREE.Group();bal.position.set(PARA.x+14,26,PARA.z-6);addTown(bal);const env=new THREE.Mesh(new THREE.SphereGeometry(4,20,16),M(0xf06f8f));env.scale.y=1.2;bal.add(env);
+  for(let k=0;k<6;k++){const st=new THREE.Mesh(new THREE.SphereGeometry(4.05,20,16,k/6*PI*2,.18),M(0xfffaf7));st.scale.y=1.2;bal.add(st)}
+  const bk=new THREE.Mesh(rbox(1.6,1.2,1.6,.15),M(0xc8913a));bk.position.y=-6.4;bal.add(bk);paraRig.bal=bal;
+  const can=new THREE.Group();const cm=new THREE.Mesh(new THREE.SphereGeometry(3.2,16,8,0,PI*2,0,PI/2.4),M(0xf06f8f));cm.scale.y=.55;can.add(cm);
+  for(let k=0;k<8;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(3.22,16,8,k/8*PI*2,.25,0,PI/2.4),M(0xfffaf7));s.scale.y=.55;can.add(s)}
+  for(const [x,z] of[[-2,-2],[2,-2],[-2,2],[2,2]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,3.4,4),M(0x8c5a6b));l.position.set(x*.55,1.2,z*.55);l.lookAt(0,-.3,0);l.rotateX(PI/2);can.add(l)}
+  can.position.y=4.2;paraRig.add(can);paraRig.can=can;
+  interact.push({type:'para',pos:new THREE.Vector3(PARA.x,0,PARA.z-8)})}
+let para=null;const paraIn={l:0,r:0,f:0,b:0};
+function startPara(){if(mode!=='walk')return;const a=Math.random()*PI*2,r=45+Math.random()*25,x=PARA.x+Math.sin(a)*r,z=PARA.z+Math.cos(a)*r;
+  para={x,y:90,z,vx:0,vz:0,yaw:Math.atan2(PARA.x-x,PARA.z-z),wind:[(Math.random()-.5)*2.6,(Math.random()-.5)*2.6],t:0};mode='para';extraP.a='para';
+  paraRig.visible=true;paraRig.add(player.av.g);player.av.g.position.set(0,0,0);player.av.g.rotation.set(0,0,0);
+  ['#actions','#zoom','#keyhint','#joy','#prompt','#progChip'].forEach(s=>$(s).classList.add('hidden'));$('#paraHud').classList.remove('hidden');$('#paraPad').classList.remove('hidden');toast('Steer to the pink and white target. Watch the wind!');puff(new THREE.Vector3(x,90,z))}
+function endPara(){const p=para;para=null;scene.add(player.av.g);paraRig.visible=false;mode='walk';delete extraP.a;
+  let x=p.x,z=p.z;if(!townGround(x,z)){x=PARA.x+3;z=PARA.z-8}player.x=x;player.z=z;player.vx=player.vz=0;player.av.g.position.set(x,0,z);
+  ['#actions','#zoom','#keyhint','#joy','#progChip'].forEach(s=>$(s).classList.remove('hidden'));$('#paraHud').classList.add('hidden');$('#paraPad').classList.add('hidden');setView(view);send(true);
+  const d=Math.hypot(p.x-PARA.x,p.z-PARA.z),score=Math.max(0,Math.round(100-d*5));for(let i=0;i<20;i++)puff(new THREE.Vector3(p.x+(Math.random()-.5)*3,.5,p.z+(Math.random()-.5)*3));
+  const got=score?awardAmt('para',Math.max(1,Math.round(score/4)),6):0;if(score)gameScore('para',score);chime(score>=90?2637:score?2093:1046);
+  mBody.innerHTML=`<p class="ey">Parachute jump</p><h2 id="mTitle">${score>=95?'Bullseye!':score>=70?'Great landing!':score?'You landed!':'Missed the target!'}</h2><p style="font-size:20px"><b>${score} points</b> · ${d.toFixed(1)} m from the centre</p>${got?`<p>+${got} 🍬</p>`:''}
+<div class="btnrow"><button class="pbtn" id="paAgain">Jump again</button><button class="pbtn alt" id="paBoard">Leaderboard</button></div>`;openModal();if(score>=90)fwBurstUI();
+  $('#paAgain').onclick=()=>{closeModal();startPara()};$('#paBoard').onclick=()=>openGameBoard('para')}
+function updatePara(dt,T){paraRig.bal.position.y=26+Math.sin(T*.6)*.8;paraRig.beam.material.opacity=.12+Math.sin(T*3)*.06;if(!para)return;const p=para;p.t+=dt;
+  const f=[Math.sin(p.yaw),Math.cos(p.yaw)],rt=[-Math.cos(p.yaw),Math.sin(p.yaw)];
+  const L=paraIn.l||keys.has('KeyA')||keys.has('ArrowLeft'),R=paraIn.r||keys.has('KeyD')||keys.has('ArrowRight'),F=paraIn.f||keys.has('KeyW')||keys.has('ArrowUp'),B=paraIn.b||keys.has('KeyS')||keys.has('ArrowDown');
+  const ax=(R-L)*rt[0]+(F-B)*f[0],az=(R-L)*rt[1]+(F-B)*f[1];p.vx+=(ax*9-p.vx*.9)*dt;p.vz+=(az*9-p.vz*.9)*dt;
+  p.x+=(p.vx+p.wind[0])*dt;p.z+=(p.vz+p.wind[1])*dt;p.y-=(B&&!F?5:7)*dt;
+  paraRig.position.set(p.x,p.y,p.z);paraRig.rotation.set((F-B)*.15,p.yaw,(L-R)*.2);paraRig.can.rotation.y+=dt*.3;player.x=p.x;player.z=p.z;
+  const gy=groundAt(p.x,p.z);const d=Math.hypot(p.x-PARA.x,p.z-PARA.z);$('#paraTxt').textContent=`${Math.max(0,Math.round(p.y-gy))} m up · ${d.toFixed(0)} m to target · wind ${p.wind[0]>0?'→':'←'}`;
+  if(p.y<=gy+.05){paraRig.position.y=gy;endPara()}}
+function paraCamera(dt){if(!para)return;const p=para,f=[Math.sin(p.yaw),Math.cos(p.yaw)];const want=new THREE.Vector3(p.x-f[0]*15,p.y+10,p.z-f[1]*15);camera.position.lerp(want,Math.min(1,dt*4));
+  camera.lookAt(p.x+f[0]*9,p.y-9,p.z+f[1]*9);camT.set(p.x,0,p.z);scene.fog.near=170;scene.fog.far=900;snapShadow(p.x,p.z)}
+{const hold=(id,k)=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();paraIn[k]=1};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{paraIn[k]=0}};hold('#paL','l');hold('#paR','r');hold('#paF','f');hold('#paB','b')}
+
 /* ===================== find a person ===================== */
 const findBeams=[];
 function beamOn(o){const m=new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,40,16,1,true),new THREE.MeshBasicMaterial({color:0xff7fa6,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));m.position.y=21;o.av.g.add(m);findBeams.push({m,o,until:performance.now()+12000})}
@@ -3697,7 +4053,7 @@ function findPerson(key){$('#who').classList.remove('on');$('#online').setAttrib
 $('#day').textContent=dayText();setInterval(()=>{$('#day').textContent=dayText();refreshCalFace()},60000);addEventListener('hashchange',()=>{refreshCalFace();$('#day').textContent=dayText()});
 const clock=new THREE.Clock();let T=0;const _m=new THREE.Matrix4();
 renderer.setAnimationLoop(()=>{
-  const dt=Math.min(clock.getDelta(),.05);T+=dt;const now=performance.now();fpsTick(dt);updateFireworks(dt);
+  const dt=Math.min(clock.getDelta(),.05);T+=dt;const now=performance.now();fpsTick(dt);updateFireworks(dt);updateBoxes(T);updatePara(dt,T);
   for(const resident of accountAvatars.values())if(resident.g.visible)animateAvatar(resident,dt,false,now);
   updateVendors(dt,now);if(mailArrow.visible){mailArrow.children[0].position.y=Math.sin(T*4)*.3;const rg=mailArrow.getObjectByName('ring');rg.scale.setScalar(1+((T*.8)%1)*.4);rg.material.opacity=.7*(1-(T*.8)%1)}
   if(mode==='wheel'){if(keys.has('ArrowLeft')||keys.has('KeyA'))lookYaw+=dt*1.4;if(keys.has('ArrowRight')||keys.has('KeyD'))lookYaw-=dt*1.4;if(keys.has('ArrowUp')||keys.has('KeyW'))lookPitch=Math.min(.6,lookPitch+dt);if(keys.has('ArrowDown')||keys.has('KeyS'))lookPitch=Math.max(-1,lookPitch-dt)}
